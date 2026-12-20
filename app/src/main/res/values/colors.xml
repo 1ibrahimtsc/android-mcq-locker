@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#2563EB</color>
+    <color name="primary_dark">#1D4ED8</color>
+    <color name="primary_light">#DBEAFE</color>
+    <color name="bg_page">#F1F5F9</color>
+    <color name="bg_card">#FFFFFF</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="border_subtle">#CBD5E1</color>
+
+    <color name="success">#15803D</color>
+    <color name="success_bg">#DCFCE7</color>
+    <color name="danger">#B91C1C</color>
+    <color name="danger_bg">#FEE2E2</color>
+    <color name="warning">#B45309</color>
+    <color name="warning_bg">#FEF3C7</color>
+    <color name="purple">#6D28D9</color>
+    <color name="purple_bg">#EDE9FE</color>
+
+    <color name="launcher_bg">#1E3A8A</color>
+</resources>

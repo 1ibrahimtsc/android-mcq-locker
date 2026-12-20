@@ -1,0 +1,2602 @@
+[
+  {
+    "id": "m-c1-01",
+    "subject": "math",
+    "q": "Multiplicand × Multiplier = ?",
+    "options": [
+      "Dividend",
+      "Product",
+      "Divisor",
+      "Quotient"
+    ],
+    "answer": 1,
+    "explanation": "The result of multiplication is called the product. For example, 4 × 5 = 20, so 20 is the product."
+  },
+  {
+    "id": "m-c1-02",
+    "subject": "math",
+    "q": "In 4614 × 365, which number is the multiplier?",
+    "options": [
+      "365",
+      "4614",
+      "1684110",
+      "4979"
+    ],
+    "answer": 0,
+    "explanation": "The number we multiply by is the multiplier. Here we multiply by 365."
+  },
+  {
+    "id": "m-c1-03",
+    "subject": "math",
+    "q": "123 × 10 = ?",
+    "options": [
+      "1230",
+      "123",
+      "12300",
+      "1203"
+    ],
+    "answer": 0,
+    "explanation": "Multiplying by 10 puts one zero at the end of the number. 123 × 10 = 1230."
+  },
+  {
+    "id": "m-c1-04",
+    "subject": "math",
+    "q": "45 × 100 = ?",
+    "options": [
+      "4500",
+      "450",
+      "45000",
+      "405"
+    ],
+    "answer": 0,
+    "explanation": "Multiplying by 100 puts two zeros at the end of the number. 45 × 100 = 4500."
+  },
+  {
+    "id": "m-c1-05",
+    "subject": "math",
+    "q": "32 × 25 = ?",
+    "options": [
+      "700",
+      "750",
+      "800",
+      "850"
+    ],
+    "answer": 2,
+    "explanation": "32 × 25 = 32 × (20 + 5) = 640 + 160 = 800."
+  },
+  {
+    "id": "m-c1-06",
+    "subject": "math",
+    "q": "120 × 30 = ?",
+    "options": [
+      "3600",
+      "360",
+      "36000",
+      "3060"
+    ],
+    "answer": 0,
+    "explanation": "Ignore the zeros: 12 × 3 = 36. Then put back the two zeros: 3600."
+  },
+  {
+    "id": "m-c1-07",
+    "subject": "math",
+    "q": "700 × 400 = ?",
+    "options": [
+      "28000",
+      "2800",
+      "280000",
+      "2800000"
+    ],
+    "answer": 2,
+    "explanation": "7 × 4 = 28. Put the 4 zeros from both numbers at the end: 280000."
+  },
+  {
+    "id": "m-c1-08",
+    "subject": "math",
+    "q": "If 8 × 6 = 48, then 48 ÷ 6 = ?",
+    "options": [
+      "6",
+      "8",
+      "42",
+      "54"
+    ],
+    "answer": 1,
+    "explanation": "Multiplication and division are opposite operations. Since 8 × 6 = 48, 48 ÷ 6 = 8."
+  },
+  {
+    "id": "m-c1-09",
+    "subject": "math",
+    "q": "15 × 12 = 15 × 10 + 15 × 2 = ?",
+    "options": [
+      "170",
+      "165",
+      "190",
+      "180"
+    ],
+    "answer": 3,
+    "explanation": "15 × 10 = 150 and 15 × 2 = 30. Adding gives 150 + 30 = 180."
+  },
+  {
+    "id": "m-c1-10",
+    "subject": "math",
+    "q": "What do we call the result when the dividend is divided by the divisor?",
+    "options": [
+      "Product",
+      "Quotient",
+      "Multiplier",
+      "Multiplicand"
+    ],
+    "answer": 1,
+    "explanation": "Dividend ÷ Divisor = Quotient. For example, 12 ÷ 3 = 4, so 4 is the quotient."
+  },
+  {
+    "id": "m-c1-11",
+    "subject": "math",
+    "q": "35 ÷ 5 = ?",
+    "options": [
+      "6",
+      "7",
+      "8",
+      "5"
+    ],
+    "answer": 1,
+    "explanation": "5 × 7 = 35, so 35 ÷ 5 = 7."
+  },
+  {
+    "id": "m-c1-12",
+    "subject": "math",
+    "q": "96 ÷ 8 = ?",
+    "options": [
+      "11",
+      "13",
+      "12",
+      "14"
+    ],
+    "answer": 2,
+    "explanation": "8 × 12 = 96, so 96 ÷ 8 = 12."
+  },
+  {
+    "id": "m-c1-13",
+    "subject": "math",
+    "q": "125 ÷ 5 = ?",
+    "options": [
+      "20",
+      "25",
+      "30",
+      "35"
+    ],
+    "answer": 1,
+    "explanation": "5 × 25 = 125, so 125 ÷ 5 = 25."
+  },
+  {
+    "id": "m-c1-14",
+    "subject": "math",
+    "q": "800 ÷ 10 = ?",
+    "options": [
+      "8",
+      "800",
+      "8000",
+      "80"
+    ],
+    "answer": 3,
+    "explanation": "Dividing by 10 removes one zero from the end. 800 ÷ 10 = 80."
+  },
+  {
+    "id": "m-c1-15",
+    "subject": "math",
+    "q": "720 ÷ 30 = ?",
+    "options": [
+      "12",
+      "21",
+      "24",
+      "240"
+    ],
+    "answer": 2,
+    "explanation": "30 × 24 = 720, so 720 ÷ 30 = 24."
+  },
+  {
+    "id": "m-c1-16",
+    "subject": "math",
+    "q": "What is the remainder when 10 is divided by 3?",
+    "options": [
+      "0",
+      "2",
+      "3",
+      "1"
+    ],
+    "answer": 3,
+    "explanation": "3 × 3 = 9 and 10 − 9 = 1. So the remainder is 1."
+  },
+  {
+    "id": "m-c1-17",
+    "subject": "math",
+    "q": "One year has 365 days. How many days are there in 2 years (ordinary years)?",
+    "options": [
+      "630",
+      "720",
+      "740",
+      "730"
+    ],
+    "answer": 3,
+    "explanation": "365 × 2 = 730 days."
+  },
+  {
+    "id": "m-c1-18",
+    "subject": "math",
+    "q": "A notebook costs 25 taka. What is the price of 12 notebooks?",
+    "options": [
+      "250",
+      "275",
+      "350",
+      "300"
+    ],
+    "answer": 3,
+    "explanation": "25 × 12 = 300 taka."
+  },
+  {
+    "id": "m-c1-19",
+    "subject": "math",
+    "q": "If 60 taka is shared equally among 5 people, how much does each person get?",
+    "options": [
+      "10",
+      "15",
+      "12",
+      "11"
+    ],
+    "answer": 2,
+    "explanation": "60 ÷ 5 = 12 taka."
+  },
+  {
+    "id": "m-c1-20",
+    "subject": "math",
+    "q": "In 6674 ÷ 214, which number is the divisor?",
+    "options": [
+      "214",
+      "6674",
+      "31",
+      "40"
+    ],
+    "answer": 0,
+    "explanation": "The number we divide by is the divisor; the number being divided is the dividend. Here the divisor is 214 and the dividend is 6674."
+  },
+  {
+    "id": "m-c2-01",
+    "subject": "math",
+    "q": "If 35 + A = 52, what is A?",
+    "options": [
+      "27",
+      "87",
+      "17",
+      "7"
+    ],
+    "answer": 2,
+    "explanation": "A = 52 − 35 = 17. Check: 35 + 17 = 52."
+  },
+  {
+    "id": "m-c2-02",
+    "subject": "math",
+    "q": "If A + 20 = 160, what is A?",
+    "options": [
+      "140",
+      "120",
+      "150",
+      "180"
+    ],
+    "answer": 0,
+    "explanation": "A = 160 − 20 = 140."
+  },
+  {
+    "id": "m-c2-03",
+    "subject": "math",
+    "q": "If 48 ÷ A = 8, what is A?",
+    "options": [
+      "4",
+      "7",
+      "6",
+      "8"
+    ],
+    "answer": 2,
+    "explanation": "8 × A = 48, so A = 48 ÷ 8 = 6."
+  },
+  {
+    "id": "m-c2-04",
+    "subject": "math",
+    "q": "If A × 5 = 30, what is A?",
+    "options": [
+      "5",
+      "7",
+      "25",
+      "6"
+    ],
+    "answer": 3,
+    "explanation": "A = 30 ÷ 5 = 6."
+  },
+  {
+    "id": "m-c2-05",
+    "subject": "math",
+    "q": "If A − 9 = 12, what is A?",
+    "options": [
+      "3",
+      "20",
+      "22",
+      "21"
+    ],
+    "answer": 3,
+    "explanation": "A = 12 + 9 = 21. Check: 21 − 9 = 12."
+  },
+  {
+    "id": "m-c2-06",
+    "subject": "math",
+    "q": "What do we call a sentence that can be determined to be true or false?",
+    "options": [
+      "Open sentence",
+      "Closed sentence",
+      "Unknown sentence",
+      "Mathematical number"
+    ],
+    "answer": 1,
+    "explanation": "If we can decide whether it is true or false, it is a closed sentence. If it depends on the value of an unknown, it is an open sentence."
+  },
+  {
+    "id": "m-c2-07",
+    "subject": "math",
+    "q": "\"5 is an odd number\" — what kind of sentence is this?",
+    "options": [
+      "A true sentence",
+      "A false sentence",
+      "An open sentence",
+      "Not a sentence"
+    ],
+    "answer": 0,
+    "explanation": "5 is odd, so the sentence is true."
+  },
+  {
+    "id": "m-c2-08",
+    "subject": "math",
+    "q": "\"12 is an odd number\" — what kind of sentence is this?",
+    "options": [
+      "A false sentence",
+      "A true sentence",
+      "An open sentence",
+      "Not a sentence"
+    ],
+    "answer": 0,
+    "explanation": "12 is even, so the sentence is false."
+  },
+  {
+    "id": "m-c2-09",
+    "subject": "math",
+    "q": "Which of the following is an open sentence?",
+    "options": [
+      "6 × 4 = 24",
+      "9 + A = 21",
+      "25 + 4 > 30",
+      "5 is an odd number"
+    ],
+    "answer": 1,
+    "explanation": "Whether it is true or false depends on the value of A, so 9 + A = 21 is an open sentence."
+  },
+  {
+    "id": "m-c2-10",
+    "subject": "math",
+    "q": "If the number of sides of a quadrilateral is A, what is A?",
+    "options": [
+      "3",
+      "5",
+      "6",
+      "4"
+    ],
+    "answer": 3,
+    "explanation": "A quadrilateral has 4 sides, so A = 4."
+  },
+  {
+    "id": "m-c2-11",
+    "subject": "math",
+    "q": "4 × 5 + 3 = ?",
+    "options": [
+      "32",
+      "23",
+      "35",
+      "27"
+    ],
+    "answer": 1,
+    "explanation": "Multiply first: 4 × 5 = 20. Then add: 20 + 3 = 23."
+  },
+  {
+    "id": "m-c2-12",
+    "subject": "math",
+    "q": "10 − 2 × 3 = ?",
+    "options": [
+      "24",
+      "8",
+      "6",
+      "4"
+    ],
+    "answer": 3,
+    "explanation": "Multiply first: 2 × 3 = 6. Then subtract: 10 − 6 = 4."
+  },
+  {
+    "id": "m-c2-13",
+    "subject": "math",
+    "q": "20 ÷ 4 + 6 = ?",
+    "options": [
+      "2",
+      "11",
+      "5",
+      "16"
+    ],
+    "answer": 1,
+    "explanation": "Divide first: 20 ÷ 4 = 5. Then add: 5 + 6 = 11."
+  },
+  {
+    "id": "m-c2-14",
+    "subject": "math",
+    "q": "3 × (2 + 4) = ?",
+    "options": [
+      "10",
+      "14",
+      "18",
+      "24"
+    ],
+    "answer": 2,
+    "explanation": "Do the bracket first: 2 + 4 = 6. Then 3 × 6 = 18."
+  },
+  {
+    "id": "m-c2-15",
+    "subject": "math",
+    "q": "When there are several kinds of brackets, which bracket is solved first?",
+    "options": [
+      "Curly bracket { }",
+      "Square bracket [ ]",
+      "Round bracket ( )",
+      "Any one of them"
+    ],
+    "answer": 2,
+    "explanation": "First solve ( ), then { }, and finally [ ]."
+  },
+  {
+    "id": "m-c2-16",
+    "subject": "math",
+    "q": "12 + 8 ÷ 4 = ?",
+    "options": [
+      "14",
+      "5",
+      "10",
+      "20"
+    ],
+    "answer": 0,
+    "explanation": "Divide first: 8 ÷ 4 = 2. Then add: 12 + 2 = 14."
+  },
+  {
+    "id": "m-c2-17",
+    "subject": "math",
+    "q": "Each egg costs 12 taka. If A eggs cost B taka, which relation between A and B is correct?",
+    "options": [
+      "B = A + 12",
+      "B = A ÷ 12",
+      "B = A × 12",
+      "B = 12 − A"
+    ],
+    "answer": 2,
+    "explanation": "If one egg costs 12 taka, A eggs cost A × 12. So B = A × 12."
+  },
+  {
+    "id": "m-c2-18",
+    "subject": "math",
+    "q": "In the previous question, if A = 10, what is B?",
+    "options": [
+      "22",
+      "102",
+      "1200",
+      "120"
+    ],
+    "answer": 3,
+    "explanation": "B = 10 × 12 = 120 taka."
+  },
+  {
+    "id": "m-c2-19",
+    "subject": "math",
+    "q": "If 81 ÷ C = 9, what is C?",
+    "options": [
+      "7",
+      "9",
+      "8",
+      "729"
+    ],
+    "answer": 1,
+    "explanation": "9 × C = 81, so C = 81 ÷ 9 = 9."
+  },
+  {
+    "id": "m-c2-20",
+    "subject": "math",
+    "q": "After paying 500 taka for rice costing A taka, you get 85 taka back. What is A?",
+    "options": [
+      "415",
+      "585",
+      "425",
+      "405"
+    ],
+    "answer": 0,
+    "explanation": "500 − A = 85, so A = 500 − 85 = 415 taka."
+  },
+  {
+    "id": "m-c3-01",
+    "subject": "math",
+    "q": "Which are the first five multiples of 4?",
+    "options": [
+      "4, 6, 8, 10, 12",
+      "1, 2, 4, 8, 16",
+      "4, 8, 12, 16, 20",
+      "4, 8, 12, 16, 22"
+    ],
+    "answer": 2,
+    "explanation": "Multiplying 4 by 1, 2, 3, 4, 5 gives 4, 8, 12, 16, 20."
+  },
+  {
+    "id": "m-c3-02",
+    "subject": "math",
+    "q": "Which of the following is a multiple of 7?",
+    "options": [
+      "17",
+      "21",
+      "25",
+      "30"
+    ],
+    "answer": 1,
+    "explanation": "7 × 3 = 21, so 21 is a multiple of 7."
+  },
+  {
+    "id": "m-c3-03",
+    "subject": "math",
+    "q": "Which is a common multiple of 3 and 4?",
+    "options": [
+      "12",
+      "6",
+      "8",
+      "9"
+    ],
+    "answer": 0,
+    "explanation": "12 is divisible by both 3 and 4 (3 × 4 = 12), so it is a common multiple."
+  },
+  {
+    "id": "m-c3-04",
+    "subject": "math",
+    "q": "What is the LCM of 2 and 5?",
+    "options": [
+      "7",
+      "10",
+      "20",
+      "25"
+    ],
+    "answer": 1,
+    "explanation": "Multiples of 2: 2, 4, 6, 8, 10... Multiples of 5: 5, 10... The least common multiple is 10."
+  },
+  {
+    "id": "m-c3-05",
+    "subject": "math",
+    "q": "What is the LCM of 3 and 5?",
+    "options": [
+      "8",
+      "30",
+      "15",
+      "45"
+    ],
+    "answer": 2,
+    "explanation": "Multiples of 3: 3, 6, 9, 12, 15... Multiples of 5: 5, 10, 15... The least common multiple is 15."
+  },
+  {
+    "id": "m-c3-06",
+    "subject": "math",
+    "q": "What is the LCM of 8 and 12?",
+    "options": [
+      "24",
+      "4",
+      "36",
+      "48"
+    ],
+    "answer": 0,
+    "explanation": "Multiples of 8: 8, 16, 24... Multiples of 12: 12, 24... The least common multiple is 24."
+  },
+  {
+    "id": "m-c3-07",
+    "subject": "math",
+    "q": "What is the LCM of 4 and 6?",
+    "options": [
+      "24",
+      "10",
+      "12",
+      "8"
+    ],
+    "answer": 2,
+    "explanation": "Multiples of 4: 4, 8, 12... Multiples of 6: 6, 12... The least common multiple is 12."
+  },
+  {
+    "id": "m-c3-08",
+    "subject": "math",
+    "q": "What is the LCM of 2, 3 and 4?",
+    "options": [
+      "6",
+      "12",
+      "24",
+      "9"
+    ],
+    "answer": 1,
+    "explanation": "12 is divisible by 2, 3 and 4, and it is the smallest such number."
+  },
+  {
+    "id": "m-c3-09",
+    "subject": "math",
+    "q": "Which are all the factors of 12?",
+    "options": [
+      "1, 2, 3, 4, 6, 12",
+      "1, 2, 3, 4, 6",
+      "2, 3, 4, 6, 12",
+      "1, 2, 4, 6, 12"
+    ],
+    "answer": 0,
+    "explanation": "The numbers that divide 12 exactly are its factors: 1, 2, 3, 4, 6, 12."
+  },
+  {
+    "id": "m-c3-10",
+    "subject": "math",
+    "q": "Which of the following is a prime number?",
+    "options": [
+      "7",
+      "9",
+      "15",
+      "21"
+    ],
+    "answer": 0,
+    "explanation": "7 has only two factors, 1 and 7, so it is prime."
+  },
+  {
+    "id": "m-c3-11",
+    "subject": "math",
+    "q": "Which of the following is a composite number?",
+    "options": [
+      "2",
+      "5",
+      "11",
+      "9"
+    ],
+    "answer": 3,
+    "explanation": "9 has more than two factors (1, 3, 9), so it is composite."
+  },
+  {
+    "id": "m-c3-12",
+    "subject": "math",
+    "q": "How many factors does a prime number have?",
+    "options": [
+      "Exactly 1",
+      "Exactly 3",
+      "Exactly 2",
+      "Infinitely many"
+    ],
+    "answer": 2,
+    "explanation": "A prime number has exactly two factors: 1 and the number itself."
+  },
+  {
+    "id": "m-c3-13",
+    "subject": "math",
+    "q": "Which is the smallest prime number?",
+    "options": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "answer": 2,
+    "explanation": "The factors of 2 are only 1 and 2. Neither 0 nor 1 is prime."
+  },
+  {
+    "id": "m-c3-14",
+    "subject": "math",
+    "q": "Which is the prime factorisation of 12?",
+    "options": [
+      "2 × 3 × 3",
+      "2 × 6",
+      "3 × 4",
+      "2 × 2 × 3"
+    ],
+    "answer": 3,
+    "explanation": "12 = 2 × 2 × 3, and both 2 and 3 are prime. In 2 × 6 and 3 × 4, the numbers 6 and 4 are not prime."
+  },
+  {
+    "id": "m-c3-15",
+    "subject": "math",
+    "q": "Which of the following is a factor of 15?",
+    "options": [
+      "2",
+      "5",
+      "4",
+      "6"
+    ],
+    "answer": 1,
+    "explanation": "15 ÷ 5 = 3 exactly, so 5 is a factor of 15."
+  },
+  {
+    "id": "m-c3-16",
+    "subject": "math",
+    "q": "What is the HCF of 12 and 18?",
+    "options": [
+      "2",
+      "3",
+      "36",
+      "6"
+    ],
+    "answer": 3,
+    "explanation": "Factors of 12: 1, 2, 3, 4, 6, 12. Factors of 18: 1, 2, 3, 6, 9, 18. The highest common one is 6."
+  },
+  {
+    "id": "m-c3-17",
+    "subject": "math",
+    "q": "What is the HCF of 8 and 12?",
+    "options": [
+      "2",
+      "4",
+      "8",
+      "24"
+    ],
+    "answer": 1,
+    "explanation": "Factors of 8: 1, 2, 4, 8. Factors of 12: 1, 2, 3, 4, 6, 12. The highest common one is 4."
+  },
+  {
+    "id": "m-c3-18",
+    "subject": "math",
+    "q": "What is the HCF of 10 and 15?",
+    "options": [
+      "2",
+      "10",
+      "30",
+      "5"
+    ],
+    "answer": 3,
+    "explanation": "Factors of 10: 1, 2, 5, 10. Factors of 15: 1, 3, 5, 15. The highest common one is 5."
+  },
+  {
+    "id": "m-c3-19",
+    "subject": "math",
+    "q": "One bell rings every 6 minutes and another every 8 minutes. After ringing together, after how many minutes will they ring together again?",
+    "options": [
+      "14 minutes",
+      "48 minutes",
+      "2 minutes",
+      "24 minutes"
+    ],
+    "answer": 3,
+    "explanation": "The LCM of 6 and 8 is 24. So they ring together again after 24 minutes."
+  },
+  {
+    "id": "m-c3-20",
+    "subject": "math",
+    "q": "What is the LCM of 9 and 12?",
+    "options": [
+      "36",
+      "3",
+      "18",
+      "72"
+    ],
+    "answer": 0,
+    "explanation": "Multiples of 9: 9, 18, 27, 36... Multiples of 12: 12, 24, 36... The least common multiple is 36."
+  },
+  {
+    "id": "m-c4-01",
+    "subject": "math",
+    "q": "Express the mixed fraction 2 1/4 as an improper fraction.",
+    "options": [
+      "7/4",
+      "8/4",
+      "9/4",
+      "11/4"
+    ],
+    "answer": 2,
+    "explanation": "Denominator × whole part + numerator = 4 × 2 + 1 = 9. The denominator stays the same: 9/4."
+  },
+  {
+    "id": "m-c4-02",
+    "subject": "math",
+    "q": "Express the mixed fraction 3 2/5 as an improper fraction.",
+    "options": [
+      "13/5",
+      "15/5",
+      "32/5",
+      "17/5"
+    ],
+    "answer": 3,
+    "explanation": "5 × 3 + 2 = 17, denominator 5. So 17/5."
+  },
+  {
+    "id": "m-c4-03",
+    "subject": "math",
+    "q": "Express the improper fraction 7/4 as a mixed fraction.",
+    "options": [
+      "1 3/4",
+      "1 1/4",
+      "2 1/4",
+      "3 1/4"
+    ],
+    "answer": 0,
+    "explanation": "7 ÷ 4 = 1 remainder 3. So 1 3/4."
+  },
+  {
+    "id": "m-c4-04",
+    "subject": "math",
+    "q": "Express 22/7 as a mixed fraction.",
+    "options": [
+      "3 2/7",
+      "2 1/7",
+      "3 1/7",
+      "3 1/2"
+    ],
+    "answer": 2,
+    "explanation": "22 ÷ 7 = 3 remainder 1. So 3 1/7."
+  },
+  {
+    "id": "m-c4-05",
+    "subject": "math",
+    "q": "Which of the following is a proper fraction?",
+    "options": [
+      "5/3",
+      "3/5",
+      "9/4",
+      "6/6"
+    ],
+    "answer": 1,
+    "explanation": "A fraction whose numerator is smaller than its denominator is proper. 3 < 5, so 3/5."
+  },
+  {
+    "id": "m-c4-06",
+    "subject": "math",
+    "q": "Which is an equivalent fraction of 1/2?",
+    "options": [
+      "2/4",
+      "1/4",
+      "2/3",
+      "3/5"
+    ],
+    "answer": 0,
+    "explanation": "Multiplying the numerator and denominator by 2 gives 1/2 = 2/4."
+  },
+  {
+    "id": "m-c4-07",
+    "subject": "math",
+    "q": "Which is an equivalent fraction of 3/4?",
+    "options": [
+      "6/9",
+      "3/8",
+      "4/3",
+      "6/8"
+    ],
+    "answer": 3,
+    "explanation": "Multiplying the numerator and denominator by 2 gives 3/4 = 6/8."
+  },
+  {
+    "id": "m-c4-08",
+    "subject": "math",
+    "q": "Express 6/9 in its lowest form.",
+    "options": [
+      "2/3",
+      "3/4",
+      "1/3",
+      "6/3"
+    ],
+    "answer": 0,
+    "explanation": "Dividing the numerator and denominator by 3 gives 6/9 = 2/3."
+  },
+  {
+    "id": "m-c4-09",
+    "subject": "math",
+    "q": "Express 12/16 in its lowest form.",
+    "options": [
+      "6/8",
+      "2/3",
+      "4/5",
+      "3/4"
+    ],
+    "answer": 3,
+    "explanation": "Dividing the numerator and denominator by 4 (the HCF) gives 12/16 = 3/4."
+  },
+  {
+    "id": "m-c4-10",
+    "subject": "math",
+    "q": "Express 15/45 in its lowest form.",
+    "options": [
+      "1/5",
+      "1/3",
+      "3/9",
+      "5/15"
+    ],
+    "answer": 1,
+    "explanation": "The HCF of 15 and 45 is 15. Dividing both by 15 gives 1/3."
+  },
+  {
+    "id": "m-c4-11",
+    "subject": "math",
+    "q": "1/3 + 1/3 = ?",
+    "options": [
+      "2/6",
+      "2/3",
+      "1/3",
+      "2/9"
+    ],
+    "answer": 1,
+    "explanation": "When denominators are equal, add the numerators and keep the denominator. 1 + 1 = 2, so 2/3."
+  },
+  {
+    "id": "m-c4-12",
+    "subject": "math",
+    "q": "3/7 + 2/7 = ?",
+    "options": [
+      "5/14",
+      "5/7",
+      "1/7",
+      "6/7"
+    ],
+    "answer": 1,
+    "explanation": "Denominators are equal, so add the numerators: 3 + 2 = 5. The answer is 5/7."
+  },
+  {
+    "id": "m-c4-13",
+    "subject": "math",
+    "q": "9/10 − 4/10 = ? (in lowest form)",
+    "options": [
+      "1/2",
+      "5/20",
+      "1/10",
+      "13/10"
+    ],
+    "answer": 0,
+    "explanation": "9 − 4 = 5, so 5/10. Dividing both by 5 gives 1/2."
+  },
+  {
+    "id": "m-c4-14",
+    "subject": "math",
+    "q": "Which fraction is the largest?",
+    "options": [
+      "3/7",
+      "5/7",
+      "2/7",
+      "1/7"
+    ],
+    "answer": 1,
+    "explanation": "When denominators are equal, the fraction with the larger numerator is larger. 5 is the largest numerator."
+  },
+  {
+    "id": "m-c4-15",
+    "subject": "math",
+    "q": "Put the correct sign: 1/2 ___ 1/3",
+    "options": [
+      "<",
+      "=",
+      ">",
+      "Cannot be compared"
+    ],
+    "answer": 2,
+    "explanation": "1/2 = 3/6 and 1/3 = 2/6. Since 3/6 > 2/6, 1/2 > 1/3."
+  },
+  {
+    "id": "m-c4-16",
+    "subject": "math",
+    "q": "Express 2/3 as an equivalent fraction with denominator 6.",
+    "options": [
+      "2/6",
+      "3/6",
+      "4/6",
+      "12/6"
+    ],
+    "answer": 2,
+    "explanation": "Multiply the numerator and denominator by 2: 2/3 = 4/6."
+  },
+  {
+    "id": "m-c4-17",
+    "subject": "math",
+    "q": "Which of the following is equal to 1?",
+    "options": [
+      "1/5",
+      "5/10",
+      "5/1",
+      "5/5"
+    ],
+    "answer": 3,
+    "explanation": "When the numerator and denominator are equal, the fraction equals 1. So 5/5 = 1."
+  },
+  {
+    "id": "m-c4-18",
+    "subject": "math",
+    "q": "A pizza is cut into 8 pieces. If 3 pieces are eaten, what part has been eaten?",
+    "options": [
+      "8/3",
+      "5/8",
+      "3/11",
+      "3/8"
+    ],
+    "answer": 3,
+    "explanation": "3 pieces out of 8 total pieces is 3/8."
+  },
+  {
+    "id": "m-c4-19",
+    "subject": "math",
+    "q": "In the fraction 3/5, which is the denominator?",
+    "options": [
+      "3",
+      "8",
+      "5",
+      "15"
+    ],
+    "answer": 2,
+    "explanation": "The number below the line is the denominator. Here it is 5."
+  },
+  {
+    "id": "m-c4-20",
+    "subject": "math",
+    "q": "In the fraction 3/5, which is the numerator?",
+    "options": [
+      "3",
+      "5",
+      "8",
+      "15"
+    ],
+    "answer": 0,
+    "explanation": "The number above the line is the numerator. Here it is 3."
+  },
+  {
+    "id": "m-c5-01",
+    "subject": "math",
+    "q": "Express 1/10 as a decimal fraction.",
+    "options": [
+      "0.1",
+      "0.01",
+      "0.001",
+      "1.1"
+    ],
+    "answer": 0,
+    "explanation": "1/10 = 0.1 (one tenth)."
+  },
+  {
+    "id": "m-c5-02",
+    "subject": "math",
+    "q": "Express 1/100 as a decimal fraction.",
+    "options": [
+      "0.1",
+      "0.01",
+      "0.001",
+      "1.01"
+    ],
+    "answer": 1,
+    "explanation": "1/100 = 0.01 (one hundredth)."
+  },
+  {
+    "id": "m-c5-03",
+    "subject": "math",
+    "q": "Express 1/1000 as a decimal fraction.",
+    "options": [
+      "0.01",
+      "0.1",
+      "0.001",
+      "0.0001"
+    ],
+    "answer": 2,
+    "explanation": "1/1000 = 0.001 (one thousandth)."
+  },
+  {
+    "id": "m-c5-04",
+    "subject": "math",
+    "q": "30 cm = how many metres?",
+    "options": [
+      "3",
+      "0.3",
+      "0.03",
+      "30"
+    ],
+    "answer": 1,
+    "explanation": "100 cm = 1 m, so 30 cm = 30/100 = 0.3 m."
+  },
+  {
+    "id": "m-c5-05",
+    "subject": "math",
+    "q": "In 1.235, which place does the digit 2 occupy?",
+    "options": [
+      "Tenths",
+      "Hundredths",
+      "Thousandths",
+      "Ones"
+    ],
+    "answer": 0,
+    "explanation": "The first place after the decimal point is the tenths place. The digit 2 is there."
+  },
+  {
+    "id": "m-c5-06",
+    "subject": "math",
+    "q": "In 1.235, which place does the digit 5 occupy?",
+    "options": [
+      "Tenths",
+      "Hundredths",
+      "Ones",
+      "Thousandths"
+    ],
+    "answer": 3,
+    "explanation": "The third place after the decimal point is the thousandths place. The digit 5 is there."
+  },
+  {
+    "id": "m-c5-07",
+    "subject": "math",
+    "q": "Express 0.6 as a common fraction.",
+    "options": [
+      "6/100",
+      "6/10",
+      "6/1",
+      "1/6"
+    ],
+    "answer": 1,
+    "explanation": "With one digit after the decimal point, the denominator is 10. 0.6 = 6/10."
+  },
+  {
+    "id": "m-c5-08",
+    "subject": "math",
+    "q": "Express 0.07 as a common fraction.",
+    "options": [
+      "7/10",
+      "7/1000",
+      "70/100",
+      "7/100"
+    ],
+    "answer": 3,
+    "explanation": "With two digits after the decimal point, the denominator is 100. 0.07 = 7/100."
+  },
+  {
+    "id": "m-c5-09",
+    "subject": "math",
+    "q": "375 grams = how many kilograms?",
+    "options": [
+      "3.75",
+      "0.375",
+      "37.5",
+      "0.0375"
+    ],
+    "answer": 1,
+    "explanation": "1000 g = 1 kg. 375 g = 375/1000 = 0.375 kg."
+  },
+  {
+    "id": "m-c5-10",
+    "subject": "math",
+    "q": "Which of the following is the largest?",
+    "options": [
+      "0.5",
+      "0.05",
+      "0.505",
+      "0.055"
+    ],
+    "answer": 2,
+    "explanation": "0.5 = 0.500, which is less than 0.505. The others are even smaller, so 0.505 is the largest."
+  },
+  {
+    "id": "m-c5-11",
+    "subject": "math",
+    "q": "0.5 + 0.3 = ?",
+    "options": [
+      "0.08",
+      "0.8",
+      "8",
+      "0.53"
+    ],
+    "answer": 1,
+    "explanation": "5 tenths + 3 tenths = 8 tenths = 0.8."
+  },
+  {
+    "id": "m-c5-12",
+    "subject": "math",
+    "q": "1.2 + 2.3 = ?",
+    "options": [
+      "3.05",
+      "4.5",
+      "3.5",
+      "2.5"
+    ],
+    "answer": 2,
+    "explanation": "Keep the decimal points in line and add: 1.2 + 2.3 = 3.5."
+  },
+  {
+    "id": "m-c5-13",
+    "subject": "math",
+    "q": "5.7 − 2.3 = ?",
+    "options": [
+      "3.4",
+      "3.5",
+      "3.04",
+      "4.4"
+    ],
+    "answer": 0,
+    "explanation": "Keep the decimal points in line and subtract: 5.7 − 2.3 = 3.4."
+  },
+  {
+    "id": "m-c5-14",
+    "subject": "math",
+    "q": "0.75 + 0.25 = ?",
+    "options": [
+      "1",
+      "0.5",
+      "0.10",
+      "1.5"
+    ],
+    "answer": 0,
+    "explanation": "75 hundredths + 25 hundredths = 100 hundredths = 1."
+  },
+  {
+    "id": "m-c5-15",
+    "subject": "math",
+    "q": "1 − 0.3 = ?",
+    "options": [
+      "0.3",
+      "0.07",
+      "0.7",
+      "1.3"
+    ],
+    "answer": 2,
+    "explanation": "1 = 1.0. 1.0 − 0.3 = 0.7."
+  },
+  {
+    "id": "m-c5-16",
+    "subject": "math",
+    "q": "0.5 × 10 = ?",
+    "options": [
+      "0.05",
+      "0.5",
+      "50",
+      "5"
+    ],
+    "answer": 3,
+    "explanation": "Multiplying by 10 moves the decimal point 1 place to the right. 0.5 × 10 = 5."
+  },
+  {
+    "id": "m-c5-17",
+    "subject": "math",
+    "q": "2.34 × 100 = ?",
+    "options": [
+      "234",
+      "23.4",
+      "2340",
+      "0.234"
+    ],
+    "answer": 0,
+    "explanation": "Multiplying by 100 moves the decimal point 2 places to the right. 2.34 × 100 = 234."
+  },
+  {
+    "id": "m-c5-18",
+    "subject": "math",
+    "q": "0.4 × 3 = ?",
+    "options": [
+      "0.12",
+      "12",
+      "0.7",
+      "1.2"
+    ],
+    "answer": 3,
+    "explanation": "Ignoring the decimal: 4 × 3 = 12. 0.4 has 1 place after the decimal point, so the answer is 1.2."
+  },
+  {
+    "id": "m-c5-19",
+    "subject": "math",
+    "q": "2.13 × 6 = ?",
+    "options": [
+      "1.278",
+      "127.8",
+      "12.78",
+      "12.18"
+    ],
+    "answer": 2,
+    "explanation": "Ignoring the decimal: 213 × 6 = 1278. 2.13 has 2 decimal places, so the answer is 12.78."
+  },
+  {
+    "id": "m-c5-20",
+    "subject": "math",
+    "q": "1225 grams = how many kilograms?",
+    "options": [
+      "12.25",
+      "0.1225",
+      "1.0225",
+      "1.225"
+    ],
+    "answer": 3,
+    "explanation": "1225 g = 1000 g + 225 g = 1 kg + 0.225 kg = 1.225 kg."
+  },
+  {
+    "id": "m-c6-01",
+    "subject": "math",
+    "q": "1% = ?",
+    "options": [
+      "1/10",
+      "100",
+      "1/1000",
+      "1/100"
+    ],
+    "answer": 3,
+    "explanation": "Percent means out of 100. 1% = 1/100."
+  },
+  {
+    "id": "m-c6-02",
+    "subject": "math",
+    "q": "Express 50% as a common fraction in lowest form.",
+    "options": [
+      "1/5",
+      "1/4",
+      "1/50",
+      "1/2"
+    ],
+    "answer": 3,
+    "explanation": "50% = 50/100 = 1/2."
+  },
+  {
+    "id": "m-c6-03",
+    "subject": "math",
+    "q": "Express 25% as a common fraction in lowest form.",
+    "options": [
+      "1/2",
+      "1/5",
+      "2/5",
+      "1/4"
+    ],
+    "answer": 3,
+    "explanation": "25% = 25/100 = 1/4."
+  },
+  {
+    "id": "m-c6-04",
+    "subject": "math",
+    "q": "Express 10% as a common fraction in lowest form.",
+    "options": [
+      "1/10",
+      "1/100",
+      "1/5",
+      "1/20"
+    ],
+    "answer": 0,
+    "explanation": "10% = 10/100 = 1/10."
+  },
+  {
+    "id": "m-c6-05",
+    "subject": "math",
+    "q": "100% = ?",
+    "options": [
+      "10",
+      "0.1",
+      "1 (the whole)",
+      "1/100"
+    ],
+    "answer": 2,
+    "explanation": "100% = 100/100 = 1, which means the whole amount."
+  },
+  {
+    "id": "m-c6-06",
+    "subject": "math",
+    "q": "Express 75% as a decimal fraction.",
+    "options": [
+      "7.5",
+      "0.075",
+      "0.75",
+      "75"
+    ],
+    "answer": 2,
+    "explanation": "75% = 75/100 = 0.75."
+  },
+  {
+    "id": "m-c6-07",
+    "subject": "math",
+    "q": "Express 80% as a common fraction in lowest form.",
+    "options": [
+      "3/5",
+      "4/10",
+      "4/5",
+      "1/8"
+    ],
+    "answer": 2,
+    "explanation": "80% = 80/100. Dividing both by 20 gives 4/5."
+  },
+  {
+    "id": "m-c6-08",
+    "subject": "math",
+    "q": "Express 0.25 as a percentage.",
+    "options": [
+      "25%",
+      "2.5%",
+      "0.25%",
+      "250%"
+    ],
+    "answer": 0,
+    "explanation": "Multiply the decimal by 100 to get the percentage. 0.25 × 100 = 25%."
+  },
+  {
+    "id": "m-c6-09",
+    "subject": "math",
+    "q": "Express 1/2 as a percentage.",
+    "options": [
+      "20%",
+      "50%",
+      "5%",
+      "100%"
+    ],
+    "answer": 1,
+    "explanation": "1/2 = 50/100 = 50%."
+  },
+  {
+    "id": "m-c6-10",
+    "subject": "math",
+    "q": "Express 20/100 as a percentage.",
+    "options": [
+      "2%",
+      "200%",
+      "20%",
+      "0.2%"
+    ],
+    "answer": 2,
+    "explanation": "When the denominator is 100, the numerator is the percentage. So 20/100 = 20%."
+  },
+  {
+    "id": "m-c6-11",
+    "subject": "math",
+    "q": "10% of 120 = ?",
+    "options": [
+      "1.2",
+      "120",
+      "10",
+      "12"
+    ],
+    "answer": 3,
+    "explanation": "120 × 10/100 = 12."
+  },
+  {
+    "id": "m-c6-12",
+    "subject": "math",
+    "q": "50% of 200 = ?",
+    "options": [
+      "50",
+      "100",
+      "150",
+      "250"
+    ],
+    "answer": 1,
+    "explanation": "200 × 50/100 = 100. That is, half of it."
+  },
+  {
+    "id": "m-c6-13",
+    "subject": "math",
+    "q": "20% of 500 taka = ?",
+    "options": [
+      "20 taka",
+      "25 taka",
+      "200 taka",
+      "100 taka"
+    ],
+    "answer": 3,
+    "explanation": "500 × 20/100 = 100 taka."
+  },
+  {
+    "id": "m-c6-14",
+    "subject": "math",
+    "q": "In a garden, 12 of the 30 plants are medicinal. What percentage are medicinal?",
+    "options": [
+      "12%",
+      "30%",
+      "40%",
+      "60%"
+    ],
+    "answer": 2,
+    "explanation": "12/30 = 4/10 = 40/100 = 40%."
+  },
+  {
+    "id": "m-c6-15",
+    "subject": "math",
+    "q": "Among 50 students, 20 are girls. What percentage are girls?",
+    "options": [
+      "40%",
+      "20%",
+      "25%",
+      "50%"
+    ],
+    "answer": 0,
+    "explanation": "20/50 = 40/100 = 40%."
+  },
+  {
+    "id": "m-c6-16",
+    "subject": "math",
+    "q": "Among 25 students, 12 are girls. What percentage are girls?",
+    "options": [
+      "48%",
+      "12%",
+      "50%",
+      "40%"
+    ],
+    "answer": 0,
+    "explanation": "12/25 = 48/100 = 48%."
+  },
+  {
+    "id": "m-c6-17",
+    "subject": "math",
+    "q": "A pen bought for 50 taka is sold for 56 taka. What is the profit?",
+    "options": [
+      "6 taka",
+      "56 taka",
+      "50 taka",
+      "106 taka"
+    ],
+    "answer": 0,
+    "explanation": "Profit = Selling price − Cost price = 56 − 50 = 6 taka."
+  },
+  {
+    "id": "m-c6-18",
+    "subject": "math",
+    "q": "A pen bought for 50 taka is sold for 56 taka. What is the profit percentage?",
+    "options": [
+      "6%",
+      "12%",
+      "10%",
+      "56%"
+    ],
+    "answer": 1,
+    "explanation": "The profit is 6 taka on 50 taka. On 100 taka the profit is 12 taka, so 12%."
+  },
+  {
+    "id": "m-c6-19",
+    "subject": "math",
+    "q": "What happens when the selling price is less than the cost price?",
+    "options": [
+      "Profit",
+      "Loss",
+      "Neither profit nor loss",
+      "Interest"
+    ],
+    "answer": 1,
+    "explanation": "Selling price < Cost price means a loss. Loss = Cost price − Selling price."
+  },
+  {
+    "id": "m-c6-20",
+    "subject": "math",
+    "q": "A notebook bought for 15 taka is sold for 12 taka. What is the loss?",
+    "options": [
+      "12 taka",
+      "3 taka",
+      "15 taka",
+      "27 taka"
+    ],
+    "answer": 1,
+    "explanation": "Loss = Cost price − Selling price = 15 − 12 = 3 taka."
+  },
+  {
+    "id": "m-c7-01",
+    "subject": "math",
+    "q": "Which is the correct rule for finding the average?",
+    "options": [
+      "Sum of values of the same kind × number of values",
+      "Largest value − smallest value",
+      "Largest value ÷ number of values",
+      "Sum of values of the same kind ÷ number of values"
+    ],
+    "answer": 3,
+    "explanation": "Average = Sum of values of the same kind ÷ number of values."
+  },
+  {
+    "id": "m-c7-02",
+    "subject": "math",
+    "q": "What is the average of 4, 6 and 8?",
+    "options": [
+      "5",
+      "7",
+      "18",
+      "6"
+    ],
+    "answer": 3,
+    "explanation": "Sum = 4 + 6 + 8 = 18. Average = 18 ÷ 3 = 6."
+  },
+  {
+    "id": "m-c7-03",
+    "subject": "math",
+    "q": "What is the average of 10 and 20?",
+    "options": [
+      "12",
+      "20",
+      "30",
+      "15"
+    ],
+    "answer": 3,
+    "explanation": "Sum = 30. Average = 30 ÷ 2 = 15."
+  },
+  {
+    "id": "m-c7-04",
+    "subject": "math",
+    "q": "What is the average of 5, 8, 6, 9, 6 and 8?",
+    "options": [
+      "7",
+      "6",
+      "8",
+      "42"
+    ],
+    "answer": 0,
+    "explanation": "Sum = 42. There are 6 values. Average = 42 ÷ 6 = 7."
+  },
+  {
+    "id": "m-c7-05",
+    "subject": "math",
+    "q": "What is the average of 2, 4, 6, 8 and 10?",
+    "options": [
+      "5",
+      "6",
+      "8",
+      "30"
+    ],
+    "answer": 1,
+    "explanation": "Sum = 30. There are 5 values. Average = 30 ÷ 5 = 6."
+  },
+  {
+    "id": "m-c7-06",
+    "subject": "math",
+    "q": "What is the average of 12, 15 and 18?",
+    "options": [
+      "13",
+      "15",
+      "45",
+      "18"
+    ],
+    "answer": 1,
+    "explanation": "Sum = 45. Average = 45 ÷ 3 = 15."
+  },
+  {
+    "id": "m-c7-07",
+    "subject": "math",
+    "q": "If the average of 3 numbers is 10, what is their sum?",
+    "options": [
+      "30",
+      "10",
+      "13",
+      "3"
+    ],
+    "answer": 0,
+    "explanation": "Sum = Average × Number of values = 10 × 3 = 30."
+  },
+  {
+    "id": "m-c7-08",
+    "subject": "math",
+    "q": "If the average of 5 numbers is 8, what is their sum?",
+    "options": [
+      "40",
+      "13",
+      "35",
+      "45"
+    ],
+    "answer": 0,
+    "explanation": "Sum = 8 × 5 = 40."
+  },
+  {
+    "id": "m-c7-09",
+    "subject": "math",
+    "q": "If the average weight of 4 people is 50 kg, what is their total weight?",
+    "options": [
+      "54 kg",
+      "100 kg",
+      "200 kg",
+      "250 kg"
+    ],
+    "answer": 2,
+    "explanation": "Total weight = 50 × 4 = 200 kg."
+  },
+  {
+    "id": "m-c7-10",
+    "subject": "math",
+    "q": "Lata, Ayan, Sumi and another child have 18, 22, 28 and 16 marbles. If the marbles are shared equally, how many does each get?",
+    "options": [
+      "21",
+      "20",
+      "22",
+      "84"
+    ],
+    "answer": 0,
+    "explanation": "Total marbles = 18 + 22 + 28 + 16 = 84. 84 ÷ 4 = 21."
+  },
+  {
+    "id": "m-c7-11",
+    "subject": "math",
+    "q": "If 90 taka is divided equally among 3 people, how much does each person get?",
+    "options": [
+      "3 taka",
+      "30 taka",
+      "33 taka",
+      "270 taka"
+    ],
+    "answer": 1,
+    "explanation": "90 ÷ 3 = 30 taka. This is the average share of the 3 people."
+  },
+  {
+    "id": "m-c7-12",
+    "subject": "math",
+    "q": "If someone walks a total of 70 km in 7 days, how many km do they walk on average per day?",
+    "options": [
+      "7 km",
+      "63 km",
+      "10 km",
+      "490 km"
+    ],
+    "answer": 2,
+    "explanation": "Average = 70 ÷ 7 = 10 km."
+  },
+  {
+    "id": "m-c7-13",
+    "subject": "math",
+    "q": "The average number of mangoes in 3 baskets is 25. The first 2 baskets have 18 and 21 mangoes. How many mangoes are in the 3rd basket?",
+    "options": [
+      "25",
+      "39",
+      "46",
+      "36"
+    ],
+    "answer": 3,
+    "explanation": "Total in 3 baskets = 25 × 3 = 75. The first 2 baskets have 18 + 21 = 39. The 3rd basket has 75 − 39 = 36."
+  },
+  {
+    "id": "m-c7-14",
+    "subject": "math",
+    "q": "The average of two numbers is 12. If one number is 10, what is the other?",
+    "options": [
+      "12",
+      "2",
+      "14",
+      "22"
+    ],
+    "answer": 2,
+    "explanation": "Total = 12 × 2 = 24. The other number = 24 − 10 = 14."
+  },
+  {
+    "id": "m-c7-15",
+    "subject": "math",
+    "q": "What is the average of 1, 2, 3, 4 and 5?",
+    "options": [
+      "2",
+      "3",
+      "5",
+      "15"
+    ],
+    "answer": 1,
+    "explanation": "Sum = 15. Average = 15 ÷ 5 = 3."
+  },
+  {
+    "id": "m-c7-16",
+    "subject": "math",
+    "q": "What is the average of 7, 7 and 7?",
+    "options": [
+      "3",
+      "14",
+      "7",
+      "21"
+    ],
+    "answer": 2,
+    "explanation": "When all values are equal, the average equals that value. Sum = 21, and 21 ÷ 3 = 7."
+  },
+  {
+    "id": "m-c7-17",
+    "subject": "math",
+    "q": "If the sum of 4 values is 24, what is the average?",
+    "options": [
+      "4",
+      "6",
+      "20",
+      "96"
+    ],
+    "answer": 1,
+    "explanation": "Average = 24 ÷ 4 = 6."
+  },
+  {
+    "id": "m-c7-18",
+    "subject": "math",
+    "q": "A student scored 60, 70 and 80 in three subjects. What is the average score?",
+    "options": [
+      "70",
+      "60",
+      "80",
+      "210"
+    ],
+    "answer": 0,
+    "explanation": "Sum = 210. Average = 210 ÷ 3 = 70."
+  },
+  {
+    "id": "m-c7-19",
+    "subject": "math",
+    "q": "The temperatures over 6 days were 28, 30, 32, 30, 26 and 34 °C. What is the average temperature?",
+    "options": [
+      "28 °C",
+      "32 °C",
+      "180 °C",
+      "30 °C"
+    ],
+    "answer": 3,
+    "explanation": "Sum = 180. Average = 180 ÷ 6 = 30 °C."
+  },
+  {
+    "id": "m-c7-20",
+    "subject": "math",
+    "q": "If the average age of 8 people is 10 years, what is their total age?",
+    "options": [
+      "18 years",
+      "88 years",
+      "80 years",
+      "800 years"
+    ],
+    "answer": 2,
+    "explanation": "Total age = Average × Number = 10 × 8 = 80 years."
+  },
+  {
+    "id": "m-c8-01",
+    "subject": "math",
+    "q": "1 kilometre = how many metres?",
+    "options": [
+      "100",
+      "10",
+      "10000",
+      "1000"
+    ],
+    "answer": 3,
+    "explanation": "Kilo means thousand. 1 km = 1000 m."
+  },
+  {
+    "id": "m-c8-02",
+    "subject": "math",
+    "q": "1 metre = how many centimetres?",
+    "options": [
+      "10",
+      "1000",
+      "50",
+      "100"
+    ],
+    "answer": 3,
+    "explanation": "Centi means hundredth. 1 m = 100 cm."
+  },
+  {
+    "id": "m-c8-03",
+    "subject": "math",
+    "q": "1 centimetre = how many millimetres?",
+    "options": [
+      "100",
+      "1000",
+      "10",
+      "1"
+    ],
+    "answer": 2,
+    "explanation": "1 cm = 10 mm."
+  },
+  {
+    "id": "m-c8-04",
+    "subject": "math",
+    "q": "5 metres = how many centimetres?",
+    "options": [
+      "50",
+      "5000",
+      "500",
+      "0.05"
+    ],
+    "answer": 2,
+    "explanation": "1 m = 100 cm, so 5 m = 5 × 100 = 500 cm."
+  },
+  {
+    "id": "m-c8-05",
+    "subject": "math",
+    "q": "2500 metres = how many kilometres?",
+    "options": [
+      "25",
+      "2.5",
+      "0.25",
+      "250"
+    ],
+    "answer": 1,
+    "explanation": "1000 m = 1 km. 2500 ÷ 1000 = 2.5 km."
+  },
+  {
+    "id": "m-c8-06",
+    "subject": "math",
+    "q": "300 centimetres = how many metres?",
+    "options": [
+      "30",
+      "3",
+      "0.3",
+      "3000"
+    ],
+    "answer": 1,
+    "explanation": "100 cm = 1 m. 300 ÷ 100 = 3 m."
+  },
+  {
+    "id": "m-c8-07",
+    "subject": "math",
+    "q": "1 metre 25 centimetres = how many centimetres?",
+    "options": [
+      "125",
+      "1025",
+      "26",
+      "1250"
+    ],
+    "answer": 0,
+    "explanation": "1 m = 100 cm. 100 + 25 = 125 cm."
+  },
+  {
+    "id": "m-c8-08",
+    "subject": "math",
+    "q": "A bench is 1 metre 25 cm long. What is the total length of 3 such benches in cm?",
+    "options": [
+      "125",
+      "365",
+      "475",
+      "375"
+    ],
+    "answer": 3,
+    "explanation": "125 cm × 3 = 375 cm."
+  },
+  {
+    "id": "m-c8-09",
+    "subject": "math",
+    "q": "1 kilogram = how many grams?",
+    "options": [
+      "100",
+      "1000",
+      "10",
+      "10000"
+    ],
+    "answer": 1,
+    "explanation": "1 kilogram = 1000 grams."
+  },
+  {
+    "id": "m-c8-10",
+    "subject": "math",
+    "q": "1 metric ton = how many kilograms?",
+    "options": [
+      "100",
+      "10000",
+      "500",
+      "1000"
+    ],
+    "answer": 3,
+    "explanation": "1 metric ton = 1000 kg."
+  },
+  {
+    "id": "m-c8-11",
+    "subject": "math",
+    "q": "1 quintal = how many kilograms?",
+    "options": [
+      "10",
+      "1000",
+      "100",
+      "50"
+    ],
+    "answer": 2,
+    "explanation": "100 kg make 1 quintal."
+  },
+  {
+    "id": "m-c8-12",
+    "subject": "math",
+    "q": "2 kg 500 g = how many grams?",
+    "options": [
+      "2500",
+      "250",
+      "2050",
+      "205"
+    ],
+    "answer": 0,
+    "explanation": "2 kg = 2000 g. 2000 + 500 = 2500 g."
+  },
+  {
+    "id": "m-c8-13",
+    "subject": "math",
+    "q": "1 litre = how many millilitres?",
+    "options": [
+      "1000",
+      "100",
+      "10",
+      "10000"
+    ],
+    "answer": 0,
+    "explanation": "1 litre = 1000 millilitres."
+  },
+  {
+    "id": "m-c8-14",
+    "subject": "math",
+    "q": "3500 millilitres = how many litres?",
+    "options": [
+      "35",
+      "3.5",
+      "0.35",
+      "350"
+    ],
+    "answer": 1,
+    "explanation": "1000 mL = 1 L. 3500 ÷ 1000 = 3.5 L."
+  },
+  {
+    "id": "m-c8-15",
+    "subject": "math",
+    "q": "1 litre 200 millilitres = how many millilitres?",
+    "options": [
+      "1200",
+      "120",
+      "1020",
+      "1002"
+    ],
+    "answer": 0,
+    "explanation": "1 L = 1000 mL. 1000 + 200 = 1200 mL."
+  },
+  {
+    "id": "m-c8-16",
+    "subject": "math",
+    "q": "1 cubic centimetre = how many millilitres?",
+    "options": [
+      "10",
+      "100",
+      "1",
+      "1000"
+    ],
+    "answer": 2,
+    "explanation": "A volume of 1 cubic cm of water = 1 millilitre."
+  },
+  {
+    "id": "m-c8-17",
+    "subject": "math",
+    "q": "Which is the formula for the area of a rectangle?",
+    "options": [
+      "Length + Width",
+      "Length × Width",
+      "2 × (Length + Width)",
+      "Length ÷ Width"
+    ],
+    "answer": 1,
+    "explanation": "Area of a rectangle = Length × Width."
+  },
+  {
+    "id": "m-c8-18",
+    "subject": "math",
+    "q": "Which is the formula for the area of a square?",
+    "options": [
+      "Side × Side",
+      "4 × Side",
+      "Side + Side",
+      "Side ÷ 2"
+    ],
+    "answer": 0,
+    "explanation": "The length and width of a square are equal, so Area = Side × Side."
+  },
+  {
+    "id": "m-c8-19",
+    "subject": "math",
+    "q": "A rectangle is 8 cm long and 5 cm wide. What is its area?",
+    "options": [
+      "13 sq cm",
+      "26 sq cm",
+      "40 sq cm",
+      "45 sq cm"
+    ],
+    "answer": 2,
+    "explanation": "Area = 8 × 5 = 40 sq cm."
+  },
+  {
+    "id": "m-c8-20",
+    "subject": "math",
+    "q": "The side of a square is 9 cm. What is its area?",
+    "options": [
+      "18 sq cm",
+      "36 sq cm",
+      "99 sq cm",
+      "81 sq cm"
+    ],
+    "answer": 3,
+    "explanation": "Area = 9 × 9 = 81 sq cm."
+  },
+  {
+    "id": "m-c9-01",
+    "subject": "math",
+    "q": "What is a quadrilateral with one pair of opposite sides parallel called?",
+    "options": [
+      "Circle",
+      "Trapezium",
+      "Triangle",
+      "Pentagon"
+    ],
+    "answer": 1,
+    "explanation": "A quadrilateral with one pair of opposite sides parallel is a trapezium."
+  },
+  {
+    "id": "m-c9-02",
+    "subject": "math",
+    "q": "What is a quadrilateral with both pairs of opposite sides parallel called?",
+    "options": [
+      "Circle",
+      "Triangle",
+      "Parallelogram",
+      "Pentagon"
+    ],
+    "answer": 2,
+    "explanation": "A quadrilateral with two pairs of opposite sides parallel is a parallelogram."
+  },
+  {
+    "id": "m-c9-03",
+    "subject": "math",
+    "q": "How are the opposite sides of a parallelogram?",
+    "options": [
+      "Always unequal",
+      "All sides are equal",
+      "No relation",
+      "Equal to each other"
+    ],
+    "answer": 3,
+    "explanation": "The opposite sides of a parallelogram are equal and parallel."
+  },
+  {
+    "id": "m-c9-04",
+    "subject": "math",
+    "q": "How are the opposite angles of a parallelogram?",
+    "options": [
+      "Always unequal",
+      "Each is 90°",
+      "Their sum is 90°",
+      "Equal to each other"
+    ],
+    "answer": 3,
+    "explanation": "The opposite angles of a parallelogram are equal."
+  },
+  {
+    "id": "m-c9-05",
+    "subject": "math",
+    "q": "How are the sides of a rhombus?",
+    "options": [
+      "All four sides are equal",
+      "Only opposite sides are equal",
+      "All sides are unequal",
+      "Only two sides are equal"
+    ],
+    "answer": 0,
+    "explanation": "All four sides of a rhombus have equal length."
+  },
+  {
+    "id": "m-c9-06",
+    "subject": "math",
+    "q": "What is a parallelogram whose four angles are all right angles called?",
+    "options": [
+      "Rhombus",
+      "Circle",
+      "Triangle",
+      "Rectangle"
+    ],
+    "answer": 3,
+    "explanation": "A parallelogram with all four angles right angles (90°) is a rectangle."
+  },
+  {
+    "id": "m-c9-07",
+    "subject": "math",
+    "q": "What is a rhombus with one right angle called?",
+    "options": [
+      "Triangle",
+      "Circle",
+      "Square",
+      "Pentagon"
+    ],
+    "answer": 2,
+    "explanation": "A rhombus has four equal sides; with one right angle it is a square."
+  },
+  {
+    "id": "m-c9-08",
+    "subject": "math",
+    "q": "How many diagonals does a quadrilateral have?",
+    "options": [
+      "2",
+      "1",
+      "3",
+      "4"
+    ],
+    "answer": 0,
+    "explanation": "Joining opposite vertices of a quadrilateral gives 2 diagonals."
+  },
+  {
+    "id": "m-c9-09",
+    "subject": "math",
+    "q": "How many diagonals does a triangle have?",
+    "options": [
+      "1",
+      "2",
+      "3",
+      "0"
+    ],
+    "answer": 3,
+    "explanation": "A triangle has no diagonals."
+  },
+  {
+    "id": "m-c9-10",
+    "subject": "math",
+    "q": "How many degrees is each angle of a square?",
+    "options": [
+      "90°",
+      "60°",
+      "180°",
+      "45°"
+    ],
+    "answer": 0,
+    "explanation": "All four angles of a square are right angles, i.e. 90°."
+  },
+  {
+    "id": "m-c9-11",
+    "subject": "math",
+    "q": "How are the opposite sides of a rectangle?",
+    "options": [
+      "Unequal and parallel",
+      "Equal and parallel",
+      "Equal but not parallel",
+      "Unequal and not parallel"
+    ],
+    "answer": 1,
+    "explanation": "A rectangle is a parallelogram, so its opposite sides are equal and parallel."
+  },
+  {
+    "id": "m-c9-12",
+    "subject": "math",
+    "q": "What do we call the curved line that bounds a circle?",
+    "options": [
+      "Diameter",
+      "Radius",
+      "Circumference",
+      "Centre"
+    ],
+    "answer": 2,
+    "explanation": "The curved line that bounds a circle is called the circumference."
+  },
+  {
+    "id": "m-c9-13",
+    "subject": "math",
+    "q": "What is the fixed point inside a circle called?",
+    "options": [
+      "Circumference",
+      "Centre",
+      "Diameter",
+      "Chord"
+    ],
+    "answer": 1,
+    "explanation": "Every point on the circumference is at the same distance from this fixed point, the centre."
+  },
+  {
+    "id": "m-c9-14",
+    "subject": "math",
+    "q": "What is the distance from the centre of a circle to its circumference called?",
+    "options": [
+      "Diameter",
+      "Chord",
+      "Radius",
+      "Circumference"
+    ],
+    "answer": 2,
+    "explanation": "The distance from the centre to any point on the circumference is the radius."
+  },
+  {
+    "id": "m-c9-15",
+    "subject": "math",
+    "q": "What is a chord that passes through the centre of a circle called?",
+    "options": [
+      "Radius",
+      "Diameter",
+      "Circumference",
+      "Diagonal"
+    ],
+    "answer": 1,
+    "explanation": "A chord passing through the centre is the diameter."
+  },
+  {
+    "id": "m-c9-16",
+    "subject": "math",
+    "q": "If the radius of a circle is 5 cm, what is its diameter?",
+    "options": [
+      "10 cm",
+      "5 cm",
+      "2.5 cm",
+      "25 cm"
+    ],
+    "answer": 0,
+    "explanation": "Diameter = 2 × Radius = 2 × 5 = 10 cm."
+  },
+  {
+    "id": "m-c9-17",
+    "subject": "math",
+    "q": "If the diameter of a circle is 12 cm, what is its radius?",
+    "options": [
+      "6 cm",
+      "12 cm",
+      "24 cm",
+      "3 cm"
+    ],
+    "answer": 0,
+    "explanation": "Radius = Diameter ÷ 2 = 12 ÷ 2 = 6 cm."
+  },
+  {
+    "id": "m-c9-18",
+    "subject": "math",
+    "q": "Which is the largest chord of a circle?",
+    "options": [
+      "Radius",
+      "Centre",
+      "Diameter",
+      "Circumference"
+    ],
+    "answer": 2,
+    "explanation": "The chord through the centre, the diameter, is the largest chord."
+  },
+  {
+    "id": "m-c9-19",
+    "subject": "math",
+    "q": "How are all the radii of the same circle?",
+    "options": [
+      "Unequal to each other",
+      "Equal to each other",
+      "Twice the diameter",
+      "None of these"
+    ],
+    "answer": 1,
+    "explanation": "All points on the circumference are the same distance from the centre, so all radii are equal."
+  },
+  {
+    "id": "m-c9-20",
+    "subject": "math",
+    "q": "How are the opposite angles of a rhombus?",
+    "options": [
+      "Unequal to each other",
+      "Each is 90°",
+      "Each is 180°",
+      "Equal to each other"
+    ],
+    "answer": 3,
+    "explanation": "A rhombus is a parallelogram, so its opposite angles are equal."
+  },
+  {
+    "id": "m-c10-01",
+    "subject": "math",
+    "q": "Arrange 5, 2, 8, 1 in ascending order.",
+    "options": [
+      "8, 5, 2, 1",
+      "2, 1, 5, 8",
+      "1, 5, 2, 8",
+      "1, 2, 5, 8"
+    ],
+    "answer": 3,
+    "explanation": "In ascending order (smallest to largest): 1, 2, 5, 8."
+  },
+  {
+    "id": "m-c10-02",
+    "subject": "math",
+    "q": "Which is the largest data value among 15, 8, 20, 12?",
+    "options": [
+      "8",
+      "20",
+      "15",
+      "12"
+    ],
+    "answer": 1,
+    "explanation": "Among all the numbers, 20 is the largest."
+  },
+  {
+    "id": "m-c10-03",
+    "subject": "math",
+    "q": "In the data 5, 7, 5, 9, 5, 7, how many times does 5 appear?",
+    "options": [
+      "2 times",
+      "4 times",
+      "1 time",
+      "3 times"
+    ],
+    "answer": 3,
+    "explanation": "5 appears in the 1st, 3rd and 5th positions, so 3 times."
+  },
+  {
+    "id": "m-c10-04",
+    "subject": "math",
+    "q": "What do we call the number of times a data value occurs?",
+    "options": [
+      "Class interval",
+      "Average",
+      "Total",
+      "Frequency"
+    ],
+    "answer": 3,
+    "explanation": "The number of times a value occurs is its frequency."
+  },
+  {
+    "id": "m-c10-05",
+    "subject": "math",
+    "q": "In tally marks, four strokes crossed by a fifth stroke represent what number?",
+    "options": [
+      "4",
+      "6",
+      "10",
+      "5"
+    ],
+    "answer": 3,
+    "explanation": "Four strokes with a diagonal fifth stroke count as 5."
+  },
+  {
+    "id": "m-c10-06",
+    "subject": "math",
+    "q": "With class intervals of 5 (1–5, 6–10, 11–15, 16–20), in which class does 7 fall?",
+    "options": [
+      "1–5",
+      "11–15",
+      "6–10",
+      "16–20"
+    ],
+    "answer": 2,
+    "explanation": "7 lies between 6 and 10, so it falls in the 6–10 class."
+  },
+  {
+    "id": "m-c10-07",
+    "subject": "math",
+    "q": "With class intervals of 5 (1–5, 6–10, 11–15, 16–20), in which class does 12 fall?",
+    "options": [
+      "1–5",
+      "6–10",
+      "11–15",
+      "16–20"
+    ],
+    "answer": 2,
+    "explanation": "12 lies between 11 and 15, so it falls in the 11–15 class."
+  },
+  {
+    "id": "m-c10-08",
+    "subject": "math",
+    "q": "With class intervals of 10 (1–10, 11–20, 21–30), in which class does 25 fall?",
+    "options": [
+      "21–30",
+      "1–10",
+      "11–20",
+      "31–40"
+    ],
+    "answer": 0,
+    "explanation": "25 lies between 21 and 30, so it falls in the 21–30 class."
+  },
+  {
+    "id": "m-c10-09",
+    "subject": "math",
+    "q": "How many whole numbers are there in the class 11–15?",
+    "options": [
+      "5",
+      "4",
+      "6",
+      "15"
+    ],
+    "answer": 0,
+    "explanation": "11, 12, 13, 14, 15 — a total of 5 numbers."
+  },
+  {
+    "id": "m-c10-10",
+    "subject": "math",
+    "q": "How do we find the total number of data values in a table?",
+    "options": [
+      "Subtract all the frequencies",
+      "Multiply all the frequencies",
+      "Add all the frequencies",
+      "Take only the largest frequency"
+    ],
+    "answer": 2,
+    "explanation": "Total data = sum of the frequencies of all classes."
+  },
+  {
+    "id": "m-c10-11",
+    "subject": "math",
+    "q": "If the classes 1–5, 6–10 and 11–15 have 2, 4 and 6 data values, how many data values are there in total?",
+    "options": [
+      "12",
+      "6",
+      "10",
+      "24"
+    ],
+    "answer": 0,
+    "explanation": "Total = 2 + 4 + 6 = 12."
+  },
+  {
+    "id": "m-c10-12",
+    "subject": "math",
+    "q": "The classes 1–10, 11–20 and 21–30 have 3, 9 and 5 data values. Which class has the most data values?",
+    "options": [
+      "1–10",
+      "11–20",
+      "21–30",
+      "All are equal"
+    ],
+    "answer": 1,
+    "explanation": "The highest frequency is 9, in the 11–20 class."
+  },
+  {
+    "id": "m-c10-13",
+    "subject": "math",
+    "q": "The classes 1–10, 11–20 and 21–30 have 3, 9 and 5 data values. Which class has the fewest data values?",
+    "options": [
+      "1–10",
+      "11–20",
+      "21–30",
+      "All are equal"
+    ],
+    "answer": 0,
+    "explanation": "The lowest frequency is 3, in the 1–10 class."
+  },
+  {
+    "id": "m-c10-14",
+    "subject": "math",
+    "q": "In a bar graph, what does a taller bar show?",
+    "options": [
+      "A smaller value",
+      "A value of zero",
+      "A greater value",
+      "Nothing"
+    ],
+    "answer": 2,
+    "explanation": "The height of a bar is proportional to its value. A taller bar means a greater value."
+  },
+  {
+    "id": "m-c10-15",
+    "subject": "math",
+    "q": "In a graph the temperatures are: Dhaka 30 °C, Rajshahi 28 °C, Sylhet 25 °C. Where is the temperature highest?",
+    "options": [
+      "Rajshahi",
+      "Dhaka",
+      "Sylhet",
+      "Same everywhere"
+    ],
+    "answer": 1,
+    "explanation": "30 °C is the largest, and it belongs to Dhaka."
+  },
+  {
+    "id": "m-c10-16",
+    "subject": "math",
+    "q": "In a graph the temperatures are: Dhaka 30 °C, Rajshahi 28 °C, Sylhet 25 °C. Where is the temperature lowest?",
+    "options": [
+      "Dhaka",
+      "Rajshahi",
+      "Sylhet",
+      "Same everywhere"
+    ],
+    "answer": 2,
+    "explanation": "25 °C is the smallest, and it belongs to Sylhet."
+  },
+  {
+    "id": "m-c10-17",
+    "subject": "math",
+    "q": "What is the difference between the temperature of Dhaka (30 °C) and Sylhet (25 °C)?",
+    "options": [
+      "3 °C",
+      "2 °C",
+      "55 °C",
+      "5 °C"
+    ],
+    "answer": 3,
+    "explanation": "Difference = 30 − 25 = 5 °C."
+  },
+  {
+    "id": "m-c10-18",
+    "subject": "math",
+    "q": "In a graph one bar has a value of 20 and another has 15. What is the difference?",
+    "options": [
+      "35",
+      "5",
+      "10",
+      "3"
+    ],
+    "answer": 1,
+    "explanation": "Difference = 20 − 15 = 5."
+  },
+  {
+    "id": "m-c10-19",
+    "subject": "math",
+    "q": "Which of the following is a way of presenting data?",
+    "options": [
+      "Graph",
+      "Division",
+      "LCM",
+      "Multiplication"
+    ],
+    "answer": 0,
+    "explanation": "Data can be presented using tables, tally marks and graphs."
+  },
+  {
+    "id": "m-c10-20",
+    "subject": "math",
+    "q": "In 15, 10, 20, 10, 15, 10, which number appears the most times?",
+    "options": [
+      "15",
+      "10",
+      "20",
+      "25"
+    ],
+    "answer": 1,
+    "explanation": "10 appears 3 times, 15 appears 2 times, 20 appears 1 time. So 10."
+  }
+]
