@@ -406,7 +406,7 @@ class LockQuizActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val masteredNow = res.reviews.count { it.justMasteredForMonth }
         val subNotes = mutableListOf<String>()
         if (masteredNow > 0) {
-            subNotes.add("🏆 $masteredNowটি প্রশ্ন পরপর ${config.masteryStreakThreshold} বার সঠিক হওয়ায় ১ মাসের জন্য আসবে না!")
+            subNotes.add("🏆 ${masteredNow}টি প্রশ্ন পরপর ${config.masteryStreakThreshold} বার সঠিক হওয়ায় ১ মাসের জন্য আসবে না!")
         }
         if (res.wrongCount > 0) {
             subNotes.add("🔁 ভুল ${res.wrongCount}টি প্রশ্নের সাথে পরের এক্সামে নতুন প্রশ্ন যুক্ত হবে।")
