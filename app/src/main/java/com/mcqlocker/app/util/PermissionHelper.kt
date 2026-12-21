@@ -2,6 +2,8 @@ package com.mcqlocker.app.util
 
 import android.Manifest
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.app.ActivityManager
+import android.app.AlarmManager
 import android.app.AppOpsManager
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
@@ -14,14 +16,44 @@ import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.mcqlocker.app.service.LockerAccessibilityService
 import com.mcqlocker.app.service.LockerDeviceAdminReceiver
 
 /**
- * Helper to check and open all Samsung Galaxy A03 permissions cleanly.
+ * Helper to check and open permissions cleanly on both standard Samsung Galaxy A03
+ * and Samsung Galaxy A03 Core (Android Go Edition).
  */
 object PermissionHelper {
+
+    /**
+     * Android Go Edition devices (such as Samsung Galaxy A03 Core) report isLowRamDevice = true
+     * and restrict SYSTEM_ALERT_WINDOW as well as third-party Accessibility services.
+     */
+    fun isAndroidGoOrLowRam(context: Context): Boolean {
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+        return am?.isLowRamDevice == true
+    }
+
+    /**
+     * True when all core permissions required for Android Go mode
+     * (Usage Data Access + Battery Unrestricted + Notification) are active.
+     */
+    fun isCoreSetupReady(context: Context): Boolean {
+        val appDetectorReady = isUsageStatsGranted(context) || isAccessibilityEnabled(context)
+        return appDetectorReady &&
+            isBatteryOptimizationIgnored(context) &&
+            isNotificationPermissionGranted(context)
+    }
+
+    /**
+     * True when the device supports direct background activity launches via Overlay or Accessibility.
+     * On Android Go Edition this is false, so LockScreenLauncher uses AlarmManager + FullScreenIntent.
+     */
+    fun hasDirectBackgroundLaunchCapability(context: Context): Boolean {
+        return isOverlayPermissionGranted(context) || isAccessibilityEnabled(context)
+    }
 
     fun isAccessibilityEnabled(context: Context): Boolean {
         if (LockerAccessibilityService.isServiceRunning) return true
@@ -37,7 +69,11 @@ object PermissionHelper {
     }
 
     fun isOverlayPermissionGranted(context: Context): Boolean {
-        return Settings.canDrawOverlays(context)
+        return try {
+            Settings.canDrawOverlays(context)
+        } catch (_: Exception) {
+            false
+        }
     }
 
     fun isUsageStatsGranted(context: Context): Boolean {
@@ -65,11 +101,24 @@ object PermissionHelper {
     }
 
     fun isNotificationPermissionGranted(context: Context): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
-        return ContextCompat.checkSelfPermission(
+        val channelEnabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return channelEnabled
+        }
+        val runtimeGranted = ContextCompat.checkSelfPermission(
             context,
             Manifest.permission.POST_NOTIFICATIONS
         ) == PackageManager.PERMISSION_GRANTED
+        return runtimeGranted && channelEnabled
+    }
+
+    fun canScheduleExactAlarms(context: Context): Boolean {
+        val am = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            am.canScheduleExactAlarms()
+        } else {
+            true
+        }
     }
 
     fun isDeviceAdminActive(context: Context): Boolean {
@@ -79,27 +128,72 @@ object PermissionHelper {
         return dpm.isAdminActive(component)
     }
 
-    fun openAccessibilitySettings(context: Context) {
-        context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        })
-    }
-
-    fun openOverlaySettings(context: Context) {
-        context.startActivity(
-            Intent(
-                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                Uri.parse("package:${context.packageName}")
-            ).apply {
+    fun openAccessibilitySettings(context: Context): Boolean {
+        return try {
+            context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-        )
+            })
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 
-    fun openUsageAccessSettings(context: Context) {
-        context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        })
+    fun openOverlaySettings(context: Context): Boolean {
+        return try {
+            context.startActivity(
+                Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:${context.packageName}")
+                ).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            )
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun openUsageAccessSettings(context: Context): Boolean {
+        return try {
+            context.startActivity(
+                Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
+                    data = Uri.parse("package:${context.packageName}")
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            )
+            true
+        } catch (_: Exception) {
+            try {
+                context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                })
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+    }
+
+    fun openNotificationSettings(context: Context): Boolean {
+        return try {
+            val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                    putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            } else {
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.parse("package:${context.packageName}")
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            }
+            context.startActivity(intent)
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 
     fun requestIgnoreBatteryOptimization(context: Context) {
@@ -110,9 +204,13 @@ object PermissionHelper {
             }
             context.startActivity(intent)
         } catch (_: Exception) {
-            context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            })
+            try {
+                context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                })
+            } catch (_: Exception) {
+                // Ignore if OEM hides this screen
+            }
         }
     }
 

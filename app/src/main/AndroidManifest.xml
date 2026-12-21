@@ -7,21 +7,23 @@
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
 
-    <!-- Backup foreground app monitoring -->
+    <!-- Primary foreground app monitoring on Android Go (Usage Data Access) -->
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
 
-    <!-- Required on Android 10+ to launch the MCQ Lock Screen from background -->
+    <!-- Optional on standard Android (unavailable on Android Go Edition) -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
-    <!-- Keep 30-minute timer & watchdog alive on Samsung One UI Core -->
+    <!-- Keep 30-minute timer & UsageStats watchdog alive on Samsung Galaxy A03 / A03 Core (Android Go) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
@@ -51,7 +53,9 @@
             android:launchMode="singleInstance"
             android:noHistory="false"
             android:screenOrientation="portrait"
-            android:theme="@style/Theme.MCQAppLocker.LockScreen" />
+            android:showWhenLocked="true"
+            android:theme="@style/Theme.MCQAppLocker.LockScreen"
+            android:turnScreenOn="true" />
 
         <!-- Parent Settings (App selection, PIN, Question Bank, Mastery settings) -->
         <activity
@@ -79,11 +83,12 @@
                 android:resource="@xml/accessibility_service_config" />
         </service>
 
-        <!-- Foreground Timer & Backup UsageStats Watchdog Service -->
+        <!-- Foreground Timer & Primary UsageStats Watchdog Service (Android Go compatible) -->
         <service
             android:name=".service.MonitorForegroundService"
             android:exported="false"
-            android:foregroundServiceType="specialUse">
+            android:foregroundServiceType="specialUse"
+            android:stopWithTask="false">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="parental_control_app_locker_timer" />

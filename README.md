@@ -34,20 +34,17 @@
 
 ---
 
-## 📱 Samsung Galaxy A03 সেটআপ গাইড (অত্যন্ত গুরুত্বপূর্ণ)
+## 📱 Samsung Galaxy A03 / A03 Core (Android Go Edition) সেটআপ গাইড
 
-অ্যাপ ইনস্টল করে খোলার পর হোম স্ক্রিনের **Samsung Galaxy A03 সেটআপ চেকলিস্ট** থেকে নিচের ধাপগুলো চালু করুন:
+অ্যাপ ইনস্টল করে খোলার পর হোম স্ক্রিনের **Samsung Galaxy A03 / Android Go সেটআপ** চেকলিস্ট থেকে নিচের ধাপগুলো চালু করুন:
 
-1. **Accessibility Service চালু করুন**:
-   - **Settings → Accessibility → Installed apps → MCQ App Locker সুরক্ষা → ON**।
-   - ⚠️ **Android 13-এ যদি "Restricted setting" দেখায়**:
-     1. প্রথমে **Settings → Apps → MCQ App Locker** খুলুন।
-     2. উপরে ডানের **⋮ (৩ ডট মেনু)** চাপুন → **Allow restricted settings** দিন (ফোনের লক পিন দিন)।
-     3. এবার আবার **Settings → Accessibility → Installed apps → MCQ App Locker সুরক্ষা** চালু করুন!
-2. **Appear on top (অন্য অ্যাপের ওপর দেখানো)**: ON করুন।
-3. **Usage Data Access**: MCQ App Locker-এর অনুমতি ON করুন।
-4. **Battery Unrestricted (Samsung One UI Core-এর জন্য জরুরি)**:
-   - অ্যাপের চেকলিস্ট থেকে **Battery Unrestricted** চাপুন, অথবা **Settings → Apps → MCQ App Locker → Battery → Unrestricted** নির্বাচন করুন যাতে Samsung ব্যাকগ্রাউন্ডে অ্যাপটিকে বন্ধ না করে।
-5. **Notification**: ON করুন (উপরের স্ট্যাটাস বারে ৩০ মিনিটের লাইভ কাউন্টডাউন দেখতে)।
-6. **Device Admin (ঐচ্ছিক)**: চালু করলে শিশু অ্যাপটি সহজে Uninstall করতে পারবে না।
+### ✅ Android Go Edition (যেমন: Galaxy A03 Core)-এর জন্য আবশ্যক অনুমতি (মাত্র ৩টি):
+1. **Usage Data Access (আবশ্যক)**: MCQ App Locker-এর অনুমতি ON করুন — এটি দিয়েই Accessibility ছাড়াই Chrome, YouTube ও গেইম শনাক্ত হয়।
+2. **Battery Unrestricted (আবশ্যক)**: **Settings → Apps → MCQ App Locker → Battery → Unrestricted** নির্বাচন করুন যাতে ব্যাকগ্রাউন্ডে Foreground Service বন্ধ না হয়।
+3. **Notification (আবশ্যক)**: ON করুন (৩০ মিনিটের লাইভ টাইমার এবং লক স্ক্রিন অ্যালার্ট দেখানোর জন্য)।
+4. **Device Admin (ঐচ্ছিক)**: চালু করলে শিশু অ্যাপটি সহজে Uninstall করতে পারবে না।
+
+### ℹ️ Android Go / ঐচ্ছিক (না থাকলেও লকার পুরোপুরি কাজ করবে):
+5. **Accessibility Service (Android Go / ঐচ্ছিক)**: সাধারণ Android ফোনে চালু করা যায় (**Settings → Accessibility → Installed apps → MCQ App Locker সুরক্ষা → ON**)। Android Go ফোনে এটি না থাকলেও Usage Data Access দিয়ে অ্যাপ লক ও ৩০ মিনিট রিলক সম্পূর্ণভাবে কাজ করবে।
+6. **Display over other apps / Overlay (Android Go / ঐচ্ছিক)**: Android Go ফোনে সিস্টেম থেকে বন্ধ থাকলেও সমস্যা নেই — AlarmManager + Full-Screen Notification + Foreground Service দিয়ে কুইজ স্ক্রিন চালু হয়।
 7. **অভিভাবক পিন পরিবর্তন**: হোম স্ক্রিনে **⚙️ অভিভাবক পিন** চাপুন (ডিফল্ট পিন: `1234`) → নতুন পিন সেট করুন, লক করা অ্যাপ (Chrome, YouTube, গেইম) যাচাই করুন এবং পরপর ৪ বার নাকি ৫ বার সঠিক হলে ১ মাস বন্ধ থাকবে তা বেছে নিন।

@@ -2,6 +2,7 @@ package com.mcqlocker.app.ui
 
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -9,6 +10,7 @@ import android.speech.tts.TextToSpeech
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -27,6 +29,7 @@ import com.mcqlocker.app.model.LockerConfig
 import com.mcqlocker.app.model.QuestionReviewItem
 import com.mcqlocker.app.model.QuizHistoryRecord
 import com.mcqlocker.app.model.QuizResult
+import com.mcqlocker.app.service.LockScreenLauncher
 import com.mcqlocker.app.service.MonitorForegroundService
 import java.util.Locale
 import kotlin.math.ceil
@@ -39,9 +42,15 @@ class LockQuizActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     companion object {
         const val EXTRA_BLOCKED_PACKAGE = "extra_blocked_package"
+        const val EXTRA_RELOCK_EXPIRED = "extra_relock_expired"
+        const val EXTRA_IS_DOWNLOADER_BLOCK = "extra_is_downloader_block"
         private const val FILTER_ALL = 0
         private const val FILTER_WRONG = 1
         private const val FILTER_CORRECT = 2
+
+        @Volatile
+        var isVisible: Boolean = false
+            private set
     }
 
     private lateinit var binding: ActivityLockQuizBinding
@@ -50,6 +59,8 @@ class LockQuizActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private var config: LockerConfig = LockerConfig()
     private var blockedPackage: String? = null
+    private var isRelockExpired = false
+    private var isDownloaderBlock = false
     private var session: ActiveQuizSession? = null
     private var currentIndex = 0
     private var selectedOptionIndex = -1
@@ -72,12 +83,27 @@ class LockQuizActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Ensure lock quiz screen appears cleanly even when screen is dimming/locked (Android Go)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            )
+        }
+
         binding = ActivityLockQuizBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         repository = LockerRepository.getInstance(this)
         config = repository.getConfig()
         blockedPackage = intent.getStringExtra(EXTRA_BLOCKED_PACKAGE)
+        isRelockExpired = intent.getBooleanExtra(EXTRA_RELOCK_EXPIRED, false)
+        isDownloaderBlock = intent.getBooleanExtra(EXTRA_IS_DOWNLOADER_BLOCK, false)
         tts = TextToSpeech(this, this)
 
         binding.rvResultReviews.layoutManager = LinearLayoutManager(this)
@@ -95,10 +121,31 @@ class LockQuizActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         loadOrCreateSession(forceFresh = false)
     }
 
+    override fun onResume() {
+        super.onResume()
+        isVisible = true
+        MonitorForegroundService.markForegroundPackage(packageName)
+        LockScreenLauncher.onLockScreenVisible(this)
+
+        // If user tapped a stale alert notification after already unlocking, close cleanly
+        if (!blockedPackage.isNullOrBlank() && !isDownloaderBlock && repository.isCurrentlyUnlocked()) {
+            finish()
+            return
+        }
+    }
+
+    override fun onPause() {
+        isVisible = false
+        super.onPause()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        LockScreenLauncher.onLockScreenVisible(this)
         val pkg = intent.getStringExtra(EXTRA_BLOCKED_PACKAGE)
+        isRelockExpired = intent.getBooleanExtra(EXTRA_RELOCK_EXPIRED, false)
+        isDownloaderBlock = intent.getBooleanExtra(EXTRA_IS_DOWNLOADER_BLOCK, false)
         if (!pkg.isNullOrBlank()) {
             blockedPackage = pkg
             setupHeader()
@@ -131,14 +178,18 @@ class LockQuizActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
         }
 
-        binding.tvLockHeaderTitle.text = if (!appLabel.isNullOrBlank()) {
-            "🔒 $appLabel লক করা আছে"
-        } else {
-            "🔐 MCQ এক্সাম লকার"
+        binding.tvLockHeaderTitle.text = when {
+            isDownloaderBlock -> "⛔ ডাউনলোডার অ্যাপ বন্ধ করা হয়েছে"
+            isRelockExpired && !appLabel.isNullOrBlank() -> "⏰ সময় শেষ! $appLabel লক করা হয়েছে"
+            !appLabel.isNullOrBlank() -> "🔒 $appLabel লক করা আছে"
+            else -> "🔐 MCQ এক্সাম লকার"
         }
 
-        binding.tvLockHeaderSubtitle.text =
+        binding.tvLockHeaderSubtitle.text = if (isDownloaderBlock) {
+            "ইউটিউব ভিডিও ডাউনলোডার অ্যাপ ব্যবহার নিষিদ্ধ · হোম স্ক্রিনে ফিরে যান"
+        } else {
             "${config.quizSize}টি প্রশ্নে ${config.passPercent}% সঠিক উত্তর দিলে ${config.unlockMinutes} মিনিট আনলক হবে"
+        }
     }
 
     private fun setupListeners() {
@@ -445,12 +496,18 @@ class LockQuizActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         MonitorForegroundService.startOrUpdate(this)
         MonitorForegroundService.scheduleRelockAlarm(this, untilMs)
+        LockScreenLauncher.cancelLockAlert(this)
 
         Toast.makeText(
             this,
-            "🔓 ${config.unlockMinutes} মিনিটের জন্য আনলক হয়েছে! (ইউটিউব ডাউনলোড বন্ধ থাকবে)",
+            "🔓 ${config.unlockMinutes} মিনিটের জন্য আনলক হয়েছে!",
             Toast.LENGTH_LONG
         ).show()
+
+        if (isDownloaderBlock) {
+            goToHomeLauncher()
+            return
+        }
 
         val pkg = blockedPackage
         if (!pkg.isNullOrBlank() && pkg != packageName) {

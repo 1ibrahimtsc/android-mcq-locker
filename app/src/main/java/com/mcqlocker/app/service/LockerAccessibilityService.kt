@@ -2,13 +2,11 @@ package com.mcqlocker.app.service
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
-import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
 import android.widget.Toast
 import com.mcqlocker.app.data.LockerRepository
-import com.mcqlocker.app.ui.LockQuizActivity
 
 /**
  * Core Accessibility Service for Samsung Galaxy A03:
@@ -38,48 +36,31 @@ class LockerAccessibilityService : AccessibilityService() {
         @Volatile
         private var activeInstance: LockerAccessibilityService? = null
 
-        private val IGNORED_SYSTEM_PACKAGES = setOf(
-            "com.android.systemui",
-            "com.samsung.android.honeyboard",
-            "com.google.android.inputmethod.latin",
-            "com.sec.android.app.launcher",
-            "com.google.android.apps.nexuslauncher",
-            "com.android.launcher3",
-            "com.samsung.android.incallui",
-            "com.android.dialer"
-        )
-
         /**
          * Called when the 30-minute unlock timer expires so an already-open app
          * (e.g., YouTube or a Game) is locked immediately without waiting for app switching.
+         * Falls back to UsageStatsManager when Accessibility is unavailable (Android Go).
          */
         fun enforceLockNowIfForegroundLocked(context: Context) {
             val repo = LockerRepository.getInstance(context)
             val config = repo.getConfig()
             if (!config.lockerEnabled || repo.isCurrentlyUnlocked()) return
 
-            val fg = currentForegroundPackage ?: return
+            val fg = currentForegroundPackage
+                ?: MonitorForegroundService.detectCurrentForegroundPackage(context)
+                ?: return
             if (repo.isAppLocked(fg)) {
-                launchLockScreen(context, fg)
+                LockScreenLauncher.launchLockScreen(
+                    context = context,
+                    blockedPackage = fg,
+                    isRelockExpiration = true,
+                    force = true
+                )
             }
         }
 
         fun launchLockScreen(context: Context, blockedPackage: String) {
-            val intent = Intent(context, LockQuizActivity::class.java).apply {
-                addFlags(
-                    Intent.FLAG_ACTIVITY_NEW_TASK or
-                        Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                        Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                        Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
-                )
-                putExtra(LockQuizActivity.EXTRA_BLOCKED_PACKAGE, blockedPackage)
-            }
-            try {
-                context.startActivity(intent)
-            } catch (_: Exception) {
-                // Fallback: bring user to home if overlay permission was revoked
-                activeInstance?.performGlobalAction(GLOBAL_ACTION_HOME)
-            }
+            LockScreenLauncher.launchLockScreen(context, blockedPackage)
         }
     }
 
@@ -110,8 +91,9 @@ class LockerAccessibilityService : AccessibilityService() {
 
         when (event.eventType) {
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
-                if (pkg !in IGNORED_SYSTEM_PACKAGES) {
+                if (!ForegroundAppTracker.isTransientOverlayPackage(pkg)) {
                     currentForegroundPackage = pkg
+                    MonitorForegroundService.markForegroundPackage(pkg)
                 }
 
                 // 1. Always block YouTube video downloader apps (VidMate, Snaptube, Seal, etc.)

@@ -1,0 +1,270 @@
+package com.mcqlocker.app.service
+
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import com.mcqlocker.app.R
+import com.mcqlocker.app.ui.LockQuizActivity
+import com.mcqlocker.app.ui.MainActivity
+import com.mcqlocker.app.util.PermissionHelper
+
+/**
+ * Multi-layer launcher for [LockQuizActivity] designed to work reliably on both:
+ * 1. Samsung Galaxy A03 Core (Android Go Edition) — WITHOUT Accessibility or Overlay
+ *    using direct launch attempt + AlarmManager.setAlarmClock activity trigger +
+ *    high-priority FullScreenIntent notification.
+ * 2. Standard Android devices — instant direct startActivity when Overlay/Accessibility is enabled.
+ */
+object LockScreenLauncher {
+
+    private const val LOCK_ALERT_CHANNEL_ID = "mcq_locker_lock_alert_channel"
+    private const val LOCK_ALERT_NOTIFICATION_ID = 1002
+    private const val LOCK_ALERT_PENDING_INTENT_CODE = 2028
+    private const val IMMEDIATE_LOCK_ALARM_REQUEST_CODE = 2027
+    private const val IMMEDIATE_SHOW_INTENT_REQUEST_CODE = 2029
+
+    private const val MIN_LAUNCH_INTERVAL_MS = 1200L
+    private const val MIN_ALARM_TRIGGER_INTERVAL_MS = 2500L
+
+    @Volatile
+    private var lastLaunchMs = 0L
+
+    @Volatile
+    private var lastAlarmTriggerMs = 0L
+
+    @Volatile
+    private var lastBlockedPackage: String? = null
+
+    fun buildLockIntent(
+        context: Context,
+        blockedPackage: String,
+        isRelockExpiration: Boolean = false,
+        isDownloaderBlock: Boolean = false
+    ): Intent {
+        return Intent(context, LockQuizActivity::class.java).apply {
+            addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or
+                    Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
+            )
+            putExtra(LockQuizActivity.EXTRA_BLOCKED_PACKAGE, blockedPackage)
+            putExtra(LockQuizActivity.EXTRA_RELOCK_EXPIRED, isRelockExpiration)
+            putExtra(LockQuizActivity.EXTRA_IS_DOWNLOADER_BLOCK, isDownloaderBlock)
+        }
+    }
+
+    fun launchLockScreen(
+        context: Context,
+        blockedPackage: String,
+        isRelockExpiration: Boolean = false,
+        isDownloaderBlock: Boolean = false,
+        force: Boolean = false
+    ) {
+        if (LockQuizActivity.isVisible && !force) return
+
+        val now = System.currentTimeMillis()
+        if (!force && !isRelockExpiration &&
+            blockedPackage == lastBlockedPackage &&
+            now - lastLaunchMs < MIN_LAUNCH_INTERVAL_MS
+        ) {
+            return
+        }
+        lastLaunchMs = now
+        lastBlockedPackage = blockedPackage
+
+        val lockIntent = buildLockIntent(
+            context = context,
+            blockedPackage = blockedPackage,
+            isRelockExpiration = isRelockExpiration,
+            isDownloaderBlock = isDownloaderBlock
+        )
+
+        // Layer 1: Direct activity start (instant when Overlay/Accessibility or BAL grace is active)
+        var directStarted = false
+        try {
+            context.startActivity(lockIntent)
+            directStarted = true
+        } catch (_: Exception) {
+            directStarted = false
+        }
+
+        // Layer 2: Android Go Edition path (no SYSTEM_ALERT_WINDOW & no AccessibilityService)
+        val needsAndroidGoFallback = !directStarted ||
+            !PermissionHelper.hasDirectBackgroundLaunchCapability(context)
+        if (needsAndroidGoFallback) {
+            postFullScreenLockNotification(
+                context = context,
+                lockIntent = lockIntent,
+                blockedPackage = blockedPackage,
+                isRelockExpiration = isRelockExpiration,
+                isDownloaderBlock = isDownloaderBlock
+            )
+            triggerImmediateAlarmActivityLaunch(
+                context = context,
+                lockIntent = lockIntent,
+                force = force || isRelockExpiration
+            )
+        }
+    }
+
+    /**
+     * Called from LockQuizActivity.onResume() so any fallback alert notification or pending
+     * immediate alarm trigger is cleaned up the instant the quiz screen is visible.
+     */
+    fun onLockScreenVisible(context: Context) {
+        cancelLockAlert(context)
+    }
+
+    fun cancelLockAlert(context: Context) {
+        try {
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            nm?.cancel(LOCK_ALERT_NOTIFICATION_ID)
+        } catch (_: Exception) {
+            // Ignore notification cancellation errors
+        }
+
+        try {
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+            val dummyIntent = Intent(context, LockQuizActivity::class.java)
+            val pendingIntent = PendingIntent.getActivity(
+                context,
+                IMMEDIATE_LOCK_ALARM_REQUEST_CODE,
+                dummyIntent,
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+            )
+            if (pendingIntent != null) {
+                alarmManager.cancel(pendingIntent)
+                pendingIntent.cancel()
+            }
+        } catch (_: Exception) {
+            // Ignore alarm cancellation errors
+        }
+    }
+
+    private fun triggerImmediateAlarmActivityLaunch(
+        context: Context,
+        lockIntent: Intent,
+        force: Boolean
+    ) {
+        val now = System.currentTimeMillis()
+        if (!force && now - lastAlarmTriggerMs < MIN_ALARM_TRIGGER_INTERVAL_MS) return
+
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+        if (!PermissionHelper.canScheduleExactAlarms(context)) return
+
+        lastAlarmTriggerMs = now
+
+        val activityPendingIntent = PendingIntent.getActivity(
+            context,
+            IMMEDIATE_LOCK_ALARM_REQUEST_CODE,
+            lockIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val showIntent = Intent(context, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+        val showPendingIntent = PendingIntent.getActivity(
+            context,
+            IMMEDIATE_SHOW_INTENT_REQUEST_CODE,
+            showIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        try {
+            val triggerAt = now + 80L
+            val clockInfo = AlarmManager.AlarmClockInfo(triggerAt, showPendingIntent)
+            alarmManager.setAlarmClock(clockInfo, activityPendingIntent)
+        } catch (_: SecurityException) {
+            // Exact alarm permission unavailable on Android 12+ — FullScreenIntent notification still active
+        } catch (_: Exception) {
+            // Ignore OEM-specific AlarmManager failures
+        }
+    }
+
+    private fun postFullScreenLockNotification(
+        context: Context,
+        lockIntent: Intent,
+        blockedPackage: String,
+        isRelockExpiration: Boolean,
+        isDownloaderBlock: Boolean
+    ) {
+        ensureAlertChannel(context)
+
+        val fullScreenPendingIntent = PendingIntent.getActivity(
+            context,
+            LOCK_ALERT_PENDING_INTENT_CODE,
+            lockIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val appLabel = resolveAppLabel(context, blockedPackage)
+        val title = when {
+            isDownloaderBlock -> "⛔ ডাউনলোডার অ্যাপ বন্ধ করা হয়েছে"
+            isRelockExpiration -> "⏰ ৩০ মিনিট আনলক সময় শেষ!"
+            else -> "🔒 $appLabel লক করা আছে"
+        }
+        val body = when {
+            isDownloaderBlock -> "ইউটিউব ভিডিও ডাউনলোডার ব্যবহার বন্ধ আছে"
+            isRelockExpiration -> "আবার ব্যবহার করতে MCQ কুইজ দিন — এখানে ট্যাপ করুন"
+            else -> "আনলক করতে MCQ কুইজ দিতে এখানে ট্যাপ করুন"
+        }
+
+        val notification = NotificationCompat.Builder(context, LOCK_ALERT_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_lock_status)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setAutoCancel(true)
+            .setSilent(true)
+            .setContentIntent(fullScreenPendingIntent)
+            .setFullScreenIntent(fullScreenPendingIntent, true)
+            .build()
+
+        try {
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            nm?.notify(LOCK_ALERT_NOTIFICATION_ID, notification)
+        } catch (_: Exception) {
+            // Ignore if notifications are revoked
+        }
+    }
+
+    private fun ensureAlertChannel(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+        if (nm.getNotificationChannel(LOCK_ALERT_CHANNEL_ID) != null) return
+
+        val channel = NotificationChannel(
+            LOCK_ALERT_CHANNEL_ID,
+            "MCQ লক স্ক্রিন অ্যালার্ট",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "লক করা অ্যাপ খুললে বা ৩০ মিনিট সময় শেষ হলে কুইজ স্ক্রিন দেখায়"
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            setSound(null, null)
+            enableVibration(false)
+            setShowBadge(false)
+        }
+        nm.createNotificationChannel(channel)
+    }
+
+    private fun resolveAppLabel(context: Context, packageName: String): String {
+        return try {
+            val pm = context.packageManager
+            val ai = pm.getApplicationInfo(packageName, 0)
+            pm.getApplicationLabel(ai).toString()
+        } catch (_: Exception) {
+            "অ্যাপ"
+        }
+    }
+}

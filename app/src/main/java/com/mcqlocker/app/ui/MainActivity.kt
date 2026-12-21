@@ -55,6 +55,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        MonitorForegroundService.markForegroundPackage(packageName)
         MonitorForegroundService.startOrUpdate(this)
         refreshAll()
         uiHandler.post(ticker)
@@ -83,15 +84,39 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnPermAccessibility.setOnClickListener {
-            PermissionHelper.openAccessibilitySettings(this)
+            if (PermissionHelper.isAndroidGoOrLowRam(this) &&
+                !PermissionHelper.isAccessibilityEnabled(this)
+            ) {
+                Toast.makeText(
+                    this,
+                    "Android Go ফোনে Accessibility বাধ্যতামূলক নয় — Usage Data Access দিয়েই অ্যাপ লক কাজ করবে।",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            if (!PermissionHelper.openAccessibilitySettings(this)) {
+                Toast.makeText(this, "এই ফোনে Accessibility সেটিংস পাওয়া যায়নি (ঐচ্ছিক)।", Toast.LENGTH_SHORT).show()
+            }
         }
 
         binding.btnPermOverlay.setOnClickListener {
-            PermissionHelper.openOverlaySettings(this)
+            if (PermissionHelper.isAndroidGoOrLowRam(this) &&
+                !PermissionHelper.isOverlayPermissionGranted(this)
+            ) {
+                Toast.makeText(
+                    this,
+                    "Android Go ফোনে Overlay বাধ্যতামূলক নয় — Usage Data Access ও Foreground Service দিয়েই লক কাজ করবে।",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            if (!PermissionHelper.openOverlaySettings(this)) {
+                Toast.makeText(this, "এই ফোনে Overlay ফিচার সাপোর্ট করে না (ঐচ্ছিক)।", Toast.LENGTH_SHORT).show()
+            }
         }
 
         binding.btnPermUsage.setOnClickListener {
-            PermissionHelper.openUsageAccessSettings(this)
+            if (!PermissionHelper.openUsageAccessSettings(this)) {
+                Toast.makeText(this, "Settings থেকে Usage Data Access চালু করুন", Toast.LENGTH_LONG).show()
+            }
         }
 
         binding.btnPermBattery.setOnClickListener {
@@ -99,8 +124,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnPermNotification.setOnClickListener {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                !PermissionHelper.isNotificationPermissionGranted(this)
+            ) {
                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                PermissionHelper.openNotificationSettings(this)
             }
         }
 
@@ -173,39 +202,62 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshPermissionsCard() {
-        updatePermRow(
-            PermissionHelper.isAccessibilityEnabled(this),
-            binding.btnPermAccessibility
-        )
-        updatePermRow(
-            PermissionHelper.isOverlayPermissionGranted(this),
-            binding.btnPermOverlay
-        )
-        updatePermRow(
-            PermissionHelper.isUsageStatsGranted(this),
-            binding.btnPermUsage
-        )
-        updatePermRow(
-            PermissionHelper.isBatteryOptimizationIgnored(this),
-            binding.btnPermBattery
-        )
-        updatePermRow(
-            PermissionHelper.isNotificationPermissionGranted(this),
-            binding.btnPermNotification
-        )
-        updatePermRow(
-            PermissionHelper.isDeviceAdminActive(this),
-            binding.btnPermAdmin
-        )
+        val usageGranted = PermissionHelper.isUsageStatsGranted(this)
+        val batteryGranted = PermissionHelper.isBatteryOptimizationIgnored(this)
+        val notifGranted = PermissionHelper.isNotificationPermissionGranted(this)
+        val adminActive = PermissionHelper.isDeviceAdminActive(this)
+        val accEnabled = PermissionHelper.isAccessibilityEnabled(this)
+        val overlayGranted = PermissionHelper.isOverlayPermissionGranted(this)
+        val coreReady = PermissionHelper.isCoreSetupReady(this)
+
+        if (coreReady && accEnabled && overlayGranted) {
+            binding.tvSetupSummary.text = "✅ সম্পূর্ণ সুরক্ষা প্রস্তুত (Accessibility + Overlay + Usage Access চালু)"
+            binding.tvSetupSummary.setBackgroundResource(R.drawable.bg_badge_correct)
+            binding.tvSetupSummary.setTextColor(ContextCompat.getColor(this, R.color.success))
+        } else if (coreReady) {
+            binding.tvSetupSummary.text =
+                "✅ Android Go মোড প্রস্তুত! Usage Data Access ও Foreground Service দিয়ে অ্যাপ লক এবং ৩০ মিনিট রিলক চালু আছে।"
+            binding.tvSetupSummary.setBackgroundResource(R.drawable.bg_badge_correct)
+            binding.tvSetupSummary.setTextColor(ContextCompat.getColor(this, R.color.success))
+        } else {
+            binding.tvSetupSummary.text =
+                "⚠️ অ্যাপ লক চালু রাখতে ১–৩ নম্বর অনুমতি (Usage Data Access, Battery Unrestricted, Notification) চালু করুন।"
+            binding.tvSetupSummary.setBackgroundResource(R.drawable.bg_badge_mastered)
+            binding.tvSetupSummary.setTextColor(ContextCompat.getColor(this, R.color.warning))
+        }
+
+        updateRequiredPermRow(usageGranted, binding.btnPermUsage)
+        updateRequiredPermRow(batteryGranted, binding.btnPermBattery)
+        updateRequiredPermRow(notifGranted, binding.btnPermNotification)
+        updateOptionalPermRow(adminActive, binding.btnPermAdmin, "ঐচ্ছিক")
+        updateOptionalPermRow(accEnabled, binding.btnPermAccessibility, "Android Go / ঐচ্ছিক")
+        updateOptionalPermRow(overlayGranted, binding.btnPermOverlay, "Android Go / ঐচ্ছিক")
     }
 
-    private fun updatePermRow(granted: Boolean, button: com.google.android.material.button.MaterialButton) {
+    private fun updateRequiredPermRow(
+        granted: Boolean,
+        button: com.google.android.material.button.MaterialButton
+    ) {
         if (granted) {
             button.text = "✅ চালু"
             button.setTextColor(ContextCompat.getColor(this, R.color.success))
         } else {
             button.text = "চালু করুন"
             button.setTextColor(ContextCompat.getColor(this, R.color.danger))
+        }
+    }
+
+    private fun updateOptionalPermRow(
+        granted: Boolean,
+        button: com.google.android.material.button.MaterialButton,
+        optionalLabel: String
+    ) {
+        if (granted) {
+            button.text = "✅ চালু"
+            button.setTextColor(ContextCompat.getColor(this, R.color.success))
+        } else {
+            button.text = optionalLabel
+            button.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
         }
     }
 

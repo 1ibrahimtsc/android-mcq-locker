@@ -135,7 +135,7 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Samsung Galaxy A03 Setup Checklist Card -->
+        <!-- Samsung Galaxy A03 / Android Go Setup Checklist Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -154,7 +154,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="📱 Samsung Galaxy A03 সেটআপ চেকলিস্ট"
+                    android:text="📱 Samsung Galaxy A03 / Android Go সেটআপ"
                     android:textColor="@color/text_primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -163,11 +163,24 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="সঠিকভাবে অ্যাপ লক এবং ইউটিউব ডাউনলোড বন্ধ রাখতে নিচের অনুমতিগুলো চালু করুন:"
+                    android:text="Android Go ফোনে ১–৩ নম্বর অনুমতি চালু করলেই অ্যাপ লক ও ৩০ মিনিট রিলক সম্পূর্ণভাবে কাজ করবে:"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
-                <!-- 1. Accessibility -->
+                <TextView
+                    android:id="@+id/tvSetupSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_badge_mastered"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="8dp"
+                    android:text="⚠️ Usage Data Access, Battery Unrestricted এবং Notification চালু করুন"
+                    android:textColor="@color/warning"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <!-- 1. Usage Access (Primary on Android Go) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -176,61 +189,11 @@
                     android:orientation="horizontal">
 
                     <TextView
-                        android:id="@+id/tvPermAccessibility"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="১. Accessibility (অ্যাপ লক + ইউটিউব ডাউনলোড ব্লক)"
-                        android:textColor="@color/text_primary"
-                        android:textSize="13sp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPermAccessibility"
-                        style="@style/Widget.MaterialComponents.Button.TextButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="চালু করুন"
-                        android:textAllCaps="false" />
-                </LinearLayout>
-
-                <!-- 2. Overlay -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/tvPermOverlay"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="২. অন্য অ্যাপের ওপর দেখানো (Appear on top)"
-                        android:textColor="@color/text_primary"
-                        android:textSize="13sp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPermOverlay"
-                        style="@style/Widget.MaterialComponents.Button.TextButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="চালু করুন"
-                        android:textAllCaps="false" />
-                </LinearLayout>
-
-                <!-- 3. Usage Access -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
                         android:id="@+id/tvPermUsage"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="৩. Usage Data Access (ব্যাকআপ সুরক্ষা)"
+                        android:text="১. Usage Data Access (অ্যাপ শনাক্তকরণ — আবশ্যক)"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
 
@@ -243,7 +206,7 @@
                         android:textAllCaps="false" />
                 </LinearLayout>
 
-                <!-- 4. Battery Optimization -->
+                <!-- 2. Battery Optimization (Required) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -255,7 +218,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="৪. Battery Unrestricted (Samsung ব্যাকগ্রাউন্ড)"
+                        android:text="২. Battery Unrestricted (ব্যাকগ্রাউন্ড সুরক্ষা — আবশ্যক)"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
 
@@ -268,7 +231,7 @@
                         android:textAllCaps="false" />
                 </LinearLayout>
 
-                <!-- 5. Notification -->
+                <!-- 3. Notification (Required for timer & lock screen alert) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -280,7 +243,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="৫. Notification (৩০ মিনিট টাইমার দেখানো)"
+                        android:text="৩. Notification (টাইমার ও লক স্ক্রিন — আবশ্যক)"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
 
@@ -293,7 +256,7 @@
                         android:textAllCaps="false" />
                 </LinearLayout>
 
-                <!-- 6. Device Admin -->
+                <!-- 4. Device Admin (Optional uninstall protection) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -305,7 +268,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="৬. আনইনস্টল সুরক্ষা (Device Admin - ঐচ্ছিক)"
+                        android:text="৪. আনইনস্টল সুরক্ষা (Device Admin — ঐচ্ছিক)"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
 
@@ -314,7 +277,57 @@
                         style="@style/Widget.MaterialComponents.Button.TextButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="চালু করুন"
+                        android:text="ঐচ্ছিক"
+                        android:textAllCaps="false" />
+                </LinearLayout>
+
+                <!-- 5. Accessibility (Optional / unavailable on Android Go) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvPermAccessibility"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="৫. Accessibility সার্ভিস (Android Go / ঐচ্ছিক)"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPermAccessibility"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Android Go / ঐচ্ছিক"
+                        android:textAllCaps="false" />
+                </LinearLayout>
+
+                <!-- 6. Overlay (Optional / unavailable on Android Go) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvPermOverlay"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="৬. Display over other apps (Android Go / ঐচ্ছিক)"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPermOverlay"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Android Go / ঐচ্ছিক"
                         android:textAllCaps="false" />
                 </LinearLayout>
             </LinearLayout>
