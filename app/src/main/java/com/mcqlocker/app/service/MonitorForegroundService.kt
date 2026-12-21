@@ -8,8 +8,10 @@ import android.app.PendingIntent
 import android.app.Service
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
@@ -17,6 +19,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.mcqlocker.app.R
 import com.mcqlocker.app.data.LockerRepository
 import com.mcqlocker.app.model.LockerConfig
@@ -40,6 +43,9 @@ class MonitorForegroundService : Service() {
     private var lastKnownUnlocked = false
     private var lastNotificationUpdateMs = 0L
     private var lastDownloaderBlockCountMs = 0L
+    private var lastNotificationTitle: String? = null
+    private var lastNotificationBody: String? = null
+    private var screenReceiverRegistered = false
 
     companion object {
         const val ACTION_RELOCK_EXPIRED = "com.mcqlocker.app.ACTION_RELOCK_EXPIRED"
@@ -47,19 +53,26 @@ class MonitorForegroundService : Service() {
         private const val CHANNEL_ID = "mcq_locker_monitor_channel"
         private const val NOTIFICATION_ID = 1001
 
-        private const val WATCHDOG_INTERVAL_FAST_MS = 600L
-        private const val WATCHDOG_INTERVAL_UNLOCKED_MS = 1500L
-        private const val WATCHDOG_INTERVAL_BACKUP_MS = 2000L
-        private const val WATCHDOG_INTERVAL_SCREEN_OFF_MS = 5000L
+        // Tuned for Samsung Galaxy A03 Core (Android Go, 2GB RAM) to minimize CPU/memory pressure
+        private const val WATCHDOG_INTERVAL_SCREEN_ON_MS = 3_000L
+        private const val WATCHDOG_INTERVAL_UNLOCKED_MS = 3_000L
+        private const val WATCHDOG_INTERVAL_BACKUP_MS = 5_000L
+        private const val WATCHDOG_INTERVAL_DISABLED_MS = 10_000L
+        private const val WATCHDOG_INTERVAL_SCREEN_OFF_MS = 10_000L
+        private const val SCREEN_ON_RESUME_DELAY_MS = 300L
 
         private const val RELOCK_ALARM_REQUEST_CODE = 2026
         private const val RELOCK_SHOW_INTENT_REQUEST_CODE = 2030
 
-        private const val WIDE_EVENT_LOOKBACK_MS = 60L * 60L * 1000L
-        private const val INCREMENTAL_OVERLAP_MS = 2000L
+        private const val EVENT_LOOKBACK_MS = ForegroundAppTracker.DEFAULT_EVENT_LOOKBACK_MS
+        private const val INCREMENTAL_OVERLAP_MS = ForegroundAppTracker.DEFAULT_INCREMENTAL_OVERLAP_MS
         private const val DAILY_FALLBACK_LOOKBACK_MS = 24L * 60L * 60L * 1000L
+        private const val FALLBACK_QUERY_COOLDOWN_MS = 30_000L
 
         private val foregroundTracker = ForegroundAppTracker()
+        private val usageQueryLock = Any()
+        private var usageEventBuffer: UsageEvents.Event? = null
+        private var lastFallbackQueryMs = 0L
 
         fun markForegroundPackage(packageName: String) {
             foregroundTracker.markForegroundPackage(packageName)
@@ -140,8 +153,9 @@ class MonitorForegroundService : Service() {
 
         /**
          * Detects the currently visible foreground app package without requiring Accessibility.
-         * Uses Accessibility when available, otherwise queries UsageStatsManager with a wide
-         * lookback + cached state so long sessions (like 30 min of YouTube) are never missed.
+         * Uses Accessibility when available, otherwise queries UsageStatsManager with a capped
+         * 2-minute lookback + incremental window and in-memory cached state so long sessions
+         * (like 30 min of continuous YouTube) are remembered without querying 60 minutes of history.
          */
         fun detectCurrentForegroundPackage(context: Context): String? {
             if (LockerAccessibilityService.isServiceRunning) {
@@ -161,64 +175,81 @@ class MonitorForegroundService : Service() {
             val usm = context.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
                 ?: return foregroundTracker.currentPackage
 
-            val now = System.currentTimeMillis()
-            val lastTs = foregroundTracker.lastEventTimestampMs
-            val hasRecentState = foregroundTracker.currentPackage != null &&
-                lastTs > 0L &&
-                now - lastTs <= 30_000L
+            synchronized(usageQueryLock) {
+                val now = System.currentTimeMillis()
+                val queryStart = foregroundTracker.computeQueryStartMs(
+                    nowMs = now,
+                    maxLookbackMs = EVENT_LOOKBACK_MS,
+                    incrementalOverlapMs = INCREMENTAL_OVERLAP_MS
+                )
 
-            val queryStart = if (hasRecentState) {
-                (lastTs - INCREMENTAL_OVERLAP_MS).coerceAtLeast(0L)
-            } else {
-                (now - WIDE_EVENT_LOOKBACK_MS).coerceAtLeast(0L)
-            }
-
-            try {
-                val usageEvents = usm.queryEvents(queryStart, now)
-                if (usageEvents != null) {
-                    val event = UsageEvents.Event()
-                    val parsed = ArrayList<ForegroundAppTracker.AppEvent>()
-                    while (usageEvents.hasNextEvent()) {
-                        usageEvents.getNextEvent(event)
-                        val isResumed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                            event.eventType == UsageEvents.Event.ACTIVITY_RESUMED
-                        } else {
-                            @Suppress("DEPRECATION")
-                            event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND
-                        }
-                        if (isResumed && !event.packageName.isNullOrBlank()) {
-                            parsed.add(
-                                ForegroundAppTracker.AppEvent(
-                                    packageName = event.packageName,
-                                    timestampMs = event.timeStamp,
-                                    isResumed = true
-                                )
-                            )
-                        }
-                    }
-                    foregroundTracker.onEvents(parsed)
-                }
-            } catch (_: Exception) {
-                // Keep cached foreground package on transient UsageStatsManager error
-            }
-
-            if (foregroundTracker.currentPackage == null) {
                 try {
-                    val stats = usm.queryUsageStats(
-                        UsageStatsManager.INTERVAL_DAILY,
-                        (now - DAILY_FALLBACK_LOOKBACK_MS).coerceAtLeast(0L),
-                        now
-                    )
-                    if (!stats.isNullOrEmpty()) {
-                        val candidates = stats.map { it.packageName to it.lastTimeUsed }
-                        foregroundTracker.resolveFallbackFromUsageStats(candidates)
+                    val usageEvents = usm.queryEvents(queryStart, now)
+                    if (usageEvents != null) {
+                        val event = usageEventBuffer ?: UsageEvents.Event().also {
+                            usageEventBuffer = it
+                        }
+                        while (usageEvents.hasNextEvent()) {
+                            usageEvents.getNextEvent(event)
+                            val isResumed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                                event.eventType == UsageEvents.Event.ACTIVITY_RESUMED
+                            } else {
+                                @Suppress("DEPRECATION")
+                                event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND
+                            }
+                            if (isResumed) {
+                                val pkg = event.packageName
+                                if (!pkg.isNullOrBlank()) {
+                                    foregroundTracker.onEvent(
+                                        packageName = pkg,
+                                        timestampMs = event.timeStamp,
+                                        isResumed = true
+                                    )
+                                }
+                            }
+                        }
+                        foregroundTracker.markQueryCompleted(now)
                     }
                 } catch (_: Exception) {
-                    // Ignore fallback errors
+                    // Keep cached foreground package on transient UsageStatsManager error
                 }
-            }
 
-            return foregroundTracker.currentPackage
+                if (foregroundTracker.currentPackage == null &&
+                    now - lastFallbackQueryMs >= FALLBACK_QUERY_COOLDOWN_MS
+                ) {
+                    lastFallbackQueryMs = now
+                    try {
+                        val stats = usm.queryUsageStats(
+                            UsageStatsManager.INTERVAL_DAILY,
+                            (now - DAILY_FALLBACK_LOOKBACK_MS).coerceAtLeast(0L),
+                            now
+                        )
+                        if (!stats.isNullOrEmpty()) {
+                            var bestPkg: String? = null
+                            var bestLastUsed = 0L
+                            for (stat in stats) {
+                                val pkg = stat.packageName ?: continue
+                                val lastUsed = stat.lastTimeUsed
+                                if (lastUsed > bestLastUsed &&
+                                    pkg.isNotBlank() &&
+                                    !ForegroundAppTracker.isTransientOverlayPackage(pkg)
+                                ) {
+                                    bestPkg = pkg
+                                    bestLastUsed = lastUsed
+                                }
+                            }
+                            if (bestPkg != null) {
+                                foregroundTracker.applyFallbackIfUnset(bestPkg, bestLastUsed)
+                                foregroundTracker.markQueryCompleted(now)
+                            }
+                        }
+                    } catch (_: Exception) {
+                        // Ignore fallback errors
+                    }
+                }
+
+                return foregroundTracker.currentPackage
+            }
         }
 
         fun formatRemainingTime(ms: Long): String {
@@ -236,12 +267,33 @@ class MonitorForegroundService : Service() {
         }
     }
 
+    private val screenStateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                Intent.ACTION_SCREEN_ON -> {
+                    handler.removeCallbacks(watchdogRunnable)
+                    handler.postDelayed(watchdogRunnable, SCREEN_ON_RESUME_DELAY_MS)
+                }
+                Intent.ACTION_SCREEN_OFF -> {
+                    handler.removeCallbacks(watchdogRunnable)
+                    handler.postDelayed(watchdogRunnable, WATCHDOG_INTERVAL_SCREEN_OFF_MS)
+                }
+            }
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         repository = LockerRepository.getInstance(this)
         createNotificationChannel()
-        startForegroundCompat(buildNotification())
-        lastKnownUnlocked = repository.isCurrentlyUnlocked()
+        val now = System.currentTimeMillis()
+        val initialConfig = repository.getConfig()
+        val (title, body) = resolveNotificationText(initialConfig, now)
+        lastNotificationTitle = title
+        lastNotificationBody = body
+        startForegroundCompat(buildNotification(title, body))
+        lastKnownUnlocked = repository.isCurrentlyUnlocked(now)
+        registerScreenStateReceiver()
         handler.post(watchdogRunnable)
     }
 
@@ -263,10 +315,39 @@ class MonitorForegroundService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(watchdogRunnable)
+        unregisterScreenStateReceiver()
         super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    private fun registerScreenStateReceiver() {
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+        }
+        try {
+            ContextCompat.registerReceiver(
+                this,
+                screenStateReceiver,
+                filter,
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+            screenReceiverRegistered = true
+        } catch (_: Exception) {
+            screenReceiverRegistered = false
+        }
+    }
+
+    private fun unregisterScreenStateReceiver() {
+        if (!screenReceiverRegistered) return
+        screenReceiverRegistered = false
+        try {
+            unregisterReceiver(screenStateReceiver)
+        } catch (_: IllegalArgumentException) {
+            // Already unregistered
+        }
+    }
 
     private fun tickWatchdog(): Long {
         val config = repository.getConfig()
@@ -274,16 +355,21 @@ class MonitorForegroundService : Service() {
         val unlockedNow = repository.isCurrentlyUnlocked(now)
         val screenOn = isScreenInteractive()
 
-        // Continuously track the foreground package while screen is interactive so
-        // 30-minute relock expiration always knows which app is open right now.
-        val fgPkg = if (screenOn) detectCurrentForegroundPackage(this) else foregroundTracker.currentPackage
+        // Only poll UsageStatsManager when the screen is interactive and monitoring is active.
+        // While screen is off, keep the last known foreground package remembered in memory.
+        val shouldPollForeground = screenOn && (config.lockerEnabled || lastKnownUnlocked)
+        val fgPkg = if (shouldPollForeground) {
+            detectCurrentForegroundPackage(this)
+        } else {
+            foregroundTracker.currentPackage
+        }
 
         // Transition from unlocked -> locked when 30 minutes expire!
         if (lastKnownUnlocked && !unlockedNow) {
-            updateNotification(force = true)
+            updateNotification(force = true, config = config, nowMs = now, unlockedNow = false)
             enforceLockOnActiveApp(isRelockExpiration = true, preDetectedPackage = fgPkg)
-        } else {
-            updateNotification(force = false)
+        } else if (screenOn) {
+            updateNotification(force = false, config = config, nowMs = now, unlockedNow = unlockedNow)
         }
         lastKnownUnlocked = unlockedNow
 
@@ -338,9 +424,9 @@ class MonitorForegroundService : Service() {
         screenOn: Boolean
     ): Long {
         if (!screenOn) return WATCHDOG_INTERVAL_SCREEN_OFF_MS
-        if (!config.lockerEnabled) return 3000L
+        if (!config.lockerEnabled) return WATCHDOG_INTERVAL_DISABLED_MS
         if (LockerAccessibilityService.isServiceRunning) return WATCHDOG_INTERVAL_BACKUP_MS
-        return if (unlockedNow) WATCHDOG_INTERVAL_UNLOCKED_MS else WATCHDOG_INTERVAL_FAST_MS
+        return if (unlockedNow) WATCHDOG_INTERVAL_UNLOCKED_MS else WATCHDOG_INTERVAL_SCREEN_ON_MS
     }
 
     private fun isScreenInteractive(): Boolean {
@@ -360,27 +446,27 @@ class MonitorForegroundService : Service() {
         }
     }
 
-    private fun updateNotification(force: Boolean) {
-        val now = System.currentTimeMillis()
-        val interval = if (repository.isCurrentlyUnlocked(now)) 10_000L else 30_000L
-        if (!force && now - lastNotificationUpdateMs < interval) return
-        lastNotificationUpdateMs = now
+    private fun updateNotification(
+        force: Boolean,
+        config: LockerConfig = repository.getConfig(),
+        nowMs: Long = System.currentTimeMillis(),
+        unlockedNow: Boolean = repository.isCurrentlyUnlocked(nowMs)
+    ) {
+        val interval = if (unlockedNow) 15_000L else 60_000L
+        if (!force && nowMs - lastNotificationUpdateMs < interval) return
+        lastNotificationUpdateMs = nowMs
+
+        val (title, body) = resolveNotificationText(config, nowMs)
+        if (!force && title == lastNotificationTitle && body == lastNotificationBody) return
+        lastNotificationTitle = title
+        lastNotificationBody = body
 
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-        nm.notify(NOTIFICATION_ID, buildNotification())
+        nm.notify(NOTIFICATION_ID, buildNotification(title, body))
     }
 
-    private fun buildNotification(): Notification {
-        val openAppIntent = Intent(this, MainActivity::class.java)
-        val contentIntent = PendingIntent.getActivity(
-            this,
-            0,
-            openAppIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val remaining = repository.getRemainingUnlockMs()
-        val config = repository.getConfig()
+    private fun resolveNotificationText(config: LockerConfig, nowMs: Long): Pair<String, String> {
+        val remaining = repository.getRemainingUnlockMs(nowMs)
         val hasDetector = PermissionHelper.isUsageStatsGranted(this) ||
             LockerAccessibilityService.isServiceRunning
         val isUsageOnlyMode = !LockerAccessibilityService.isServiceRunning &&
@@ -406,6 +492,17 @@ class MonitorForegroundService : Service() {
             }
             body = "${config.quizSize}টি MCQ-তে ${config.passPercent}% পেলে ${config.unlockMinutes} মিনিট আনলক"
         }
+        return title to body
+    }
+
+    private fun buildNotification(title: String, body: String): Notification {
+        val openAppIntent = Intent(this, MainActivity::class.java)
+        val contentIntent = PendingIntent.getActivity(
+            this,
+            0,
+            openAppIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_lock_status)
