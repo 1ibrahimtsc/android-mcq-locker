@@ -286,6 +286,7 @@ class MonitorForegroundService : Service() {
         super.onCreate()
         repository = LockerRepository.getInstance(this)
         createNotificationChannel()
+        LockScreenLauncher.ensureAlertChannel(this)
         val now = System.currentTimeMillis()
         val initialConfig = repository.getConfig()
         val (title, body) = resolveNotificationText(initialConfig, now)
@@ -380,17 +381,14 @@ class MonitorForegroundService : Service() {
                     lastDownloaderBlockCountMs = now
                     repository.incrementYoutubeDownloadBlockCount()
                 }
-                LockScreenLauncher.launchLockScreen(
-                    context = this,
+                triggerLockQuizOverlayOrFullScreenAlert(
                     blockedPackage = fgPkg,
                     isDownloaderBlock = true
                 )
             } else if (!unlockedNow && repository.isAppLocked(fgPkg)) {
-                // 2. Primary Android Go lock enforcement via UsageStatsManager
-                LockScreenLauncher.launchLockScreen(
-                    context = this,
-                    blockedPackage = fgPkg
-                )
+                // 2. Primary Android Go lock enforcement via UsageStatsManager +
+                //    direct startActivity + IMPORTANCE_HIGH / PRIORITY_MAX FullScreenIntent alert
+                triggerLockQuizOverlayOrFullScreenAlert(blockedPackage = fgPkg)
             } else if (fgPkg != packageName && !repository.isAppLocked(fgPkg)) {
                 // User left the locked app (e.g., pressed Home) -> clear any pending lock alert
                 LockScreenLauncher.cancelLockAlert(this)
@@ -398,6 +396,21 @@ class MonitorForegroundService : Service() {
         }
 
         return nextWatchdogDelayMs(config, unlockedNow, screenOn)
+    }
+
+    private fun triggerLockQuizOverlayOrFullScreenAlert(
+        blockedPackage: String,
+        isRelockExpiration: Boolean = false,
+        isDownloaderBlock: Boolean = false,
+        force: Boolean = false
+    ) {
+        LockScreenLauncher.launchLockScreen(
+            context = this,
+            blockedPackage = blockedPackage,
+            isRelockExpiration = isRelockExpiration,
+            isDownloaderBlock = isDownloaderBlock,
+            force = force
+        )
     }
 
     private fun enforceLockOnActiveApp(
@@ -409,8 +422,7 @@ class MonitorForegroundService : Service() {
 
         val fgPkg = preDetectedPackage ?: detectCurrentForegroundPackage(this) ?: return
         if (repository.isAppLocked(fgPkg)) {
-            LockScreenLauncher.launchLockScreen(
-                context = this,
+            triggerLockQuizOverlayOrFullScreenAlert(
                 blockedPackage = fgPkg,
                 isRelockExpiration = isRelockExpiration,
                 force = isRelockExpiration

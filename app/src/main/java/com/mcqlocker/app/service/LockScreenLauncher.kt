@@ -1,5 +1,6 @@
 package com.mcqlocker.app.service
 
+import android.app.ActivityOptions
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -7,6 +8,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.mcqlocker.app.R
@@ -17,23 +20,31 @@ import com.mcqlocker.app.util.PermissionHelper
 /**
  * Multi-layer launcher for [LockQuizActivity] designed to work reliably on both:
  * 1. Samsung Galaxy A03 Core (Android Go Edition) — WITHOUT Accessibility or Overlay
- *    using direct launch attempt + AlarmManager.setAlarmClock activity trigger +
- *    high-priority FullScreenIntent notification.
+ *    using direct startActivity attempt + high-priority IMPORTANCE_HIGH / PRIORITY_MAX
+ *    FullScreenIntent notification + AlarmManager.setAlarmClock activity trigger.
  * 2. Standard Android devices — instant direct startActivity when Overlay/Accessibility is enabled.
  */
 object LockScreenLauncher {
 
-    private const val LOCK_ALERT_CHANNEL_ID = "mcq_locker_lock_alert_channel"
+    private const val LEGACY_SILENT_ALERT_CHANNEL_ID = "mcq_locker_lock_alert_channel"
+    const val LOCK_ALERT_CHANNEL_ID = "mcq_locker_fullscreen_lock_v2"
     private const val LOCK_ALERT_NOTIFICATION_ID = 1002
     private const val LOCK_ALERT_PENDING_INTENT_CODE = 2028
     private const val IMMEDIATE_LOCK_ALARM_REQUEST_CODE = 2027
     private const val IMMEDIATE_SHOW_INTENT_REQUEST_CODE = 2029
 
-    private const val MIN_LAUNCH_INTERVAL_MS = 1200L
-    private const val MIN_ALARM_TRIGGER_INTERVAL_MS = 2500L
+    private const val MIN_LAUNCH_INTERVAL_MS = 1_200L
+    private const val MIN_FULLSCREEN_RETRIGGER_MS = 5_000L
+    private const val MIN_ALARM_TRIGGER_INTERVAL_MS = 2_500L
 
     @Volatile
     private var lastLaunchMs = 0L
+
+    @Volatile
+    private var lastAlertMs = 0L
+
+    @Volatile
+    private var lastAlertedPackage: String? = null
 
     @Volatile
     private var lastAlarmTriggerMs = 0L
@@ -53,7 +64,8 @@ object LockScreenLauncher {
                     Intent.FLAG_ACTIVITY_CLEAR_TOP or
                     Intent.FLAG_ACTIVITY_SINGLE_TOP or
                     Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or
-                    Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
+                    Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS or
+                    Intent.FLAG_ACTIVITY_NO_USER_ACTION
             )
             putExtra(LockQuizActivity.EXTRA_BLOCKED_PACKAGE, blockedPackage)
             putExtra(LockQuizActivity.EXTRA_RELOCK_EXPIRED, isRelockExpiration)
@@ -96,10 +108,15 @@ object LockScreenLauncher {
             directStarted = false
         }
 
-        // Layer 2: Android Go Edition path (no SYSTEM_ALERT_WINDOW & no AccessibilityService)
-        val needsAndroidGoFallback = !directStarted ||
-            !PermissionHelper.hasDirectBackgroundLaunchCapability(context)
-        if (needsAndroidGoFallback) {
+        // Layer 2: Always post high-priority IMPORTANCE_HIGH / PRIORITY_MAX FullScreenIntent
+        // notification pointing to LockQuizActivity (essential on Android Go where background
+        // startActivity() is silently blocked without throwing an exception).
+        val shouldPostFullScreenAlert = force ||
+            isRelockExpiration ||
+            isDownloaderBlock ||
+            blockedPackage != lastAlertedPackage ||
+            now - lastAlertMs >= MIN_FULLSCREEN_RETRIGGER_MS
+        if (shouldPostFullScreenAlert) {
             postFullScreenLockNotification(
                 context = context,
                 lockIntent = lockIntent,
@@ -107,6 +124,14 @@ object LockScreenLauncher {
                 isRelockExpiration = isRelockExpiration,
                 isDownloaderBlock = isDownloaderBlock
             )
+            lastAlertMs = now
+            lastAlertedPackage = blockedPackage
+        }
+
+        // Layer 3: Exact AlarmClock fallback on Android Go when Overlay & Accessibility are unavailable
+        val needsAndroidGoAlarmFallback = !directStarted ||
+            !PermissionHelper.hasDirectBackgroundLaunchCapability(context)
+        if (needsAndroidGoAlarmFallback) {
             triggerImmediateAlarmActivityLaunch(
                 context = context,
                 lockIntent = lockIntent,
@@ -124,6 +149,10 @@ object LockScreenLauncher {
     }
 
     fun cancelLockAlert(context: Context) {
+        lastBlockedPackage = null
+        lastAlertedPackage = null
+        lastAlertMs = 0L
+
         try {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
             nm?.cancel(LOCK_ALERT_NOTIFICATION_ID)
@@ -149,6 +178,24 @@ object LockScreenLauncher {
         }
     }
 
+    private fun createActivityPendingIntent(
+        context: Context,
+        requestCode: Int,
+        intent: Intent
+    ): PendingIntent {
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            val options = ActivityOptions.makeBasic()
+                .setPendingIntentBackgroundActivityStartMode(
+                    ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+                )
+                .toBundle()
+            PendingIntent.getActivity(context, requestCode, intent, flags, options)
+        } else {
+            PendingIntent.getActivity(context, requestCode, intent, flags)
+        }
+    }
+
     private fun triggerImmediateAlarmActivityLaunch(
         context: Context,
         lockIntent: Intent,
@@ -162,11 +209,10 @@ object LockScreenLauncher {
 
         lastAlarmTriggerMs = now
 
-        val activityPendingIntent = PendingIntent.getActivity(
-            context,
-            IMMEDIATE_LOCK_ALARM_REQUEST_CODE,
-            lockIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val activityPendingIntent = createActivityPendingIntent(
+            context = context,
+            requestCode = IMMEDIATE_LOCK_ALARM_REQUEST_CODE,
+            intent = lockIntent
         )
 
         val showIntent = Intent(context, MainActivity::class.java).apply {
@@ -190,7 +236,7 @@ object LockScreenLauncher {
         }
     }
 
-    private fun postFullScreenLockNotification(
+    fun postFullScreenLockNotification(
         context: Context,
         lockIntent: Intent,
         blockedPackage: String,
@@ -199,11 +245,10 @@ object LockScreenLauncher {
     ) {
         ensureAlertChannel(context)
 
-        val fullScreenPendingIntent = PendingIntent.getActivity(
-            context,
-            LOCK_ALERT_PENDING_INTENT_CODE,
-            lockIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val fullScreenPendingIntent = createActivityPendingIntent(
+            context = context,
+            requestCode = LOCK_ALERT_PENDING_INTENT_CODE,
+            intent = lockIntent
         )
 
         val appLabel = resolveAppLabel(context, blockedPackage)
@@ -225,24 +270,45 @@ object LockScreenLauncher {
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setDefaults(NotificationCompat.DEFAULT_VIBRATE)
             .setAutoCancel(true)
-            .setSilent(true)
+            .setOnlyAlertOnce(false)
             .setContentIntent(fullScreenPendingIntent)
             .setFullScreenIntent(fullScreenPendingIntent, true)
+            .addAction(R.drawable.ic_lock_status, "📝 MCQ কুইজ দিন", fullScreenPendingIntent)
             .build()
 
         try {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-            nm?.notify(LOCK_ALERT_NOTIFICATION_ID, notification)
+                ?: return
+            // Cancel any stale alert first so Android fires a fresh full-screen / heads-up trigger
+            nm.cancel(LOCK_ALERT_NOTIFICATION_ID)
+            nm.notify(LOCK_ALERT_NOTIFICATION_ID, notification)
         } catch (_: Exception) {
             // Ignore if notifications are revoked
         }
     }
 
-    private fun ensureAlertChannel(context: Context) {
+    fun ensureAlertChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+
+        // Remove legacy silent channel so existing Android Go installs upgrade cleanly
+        try {
+            if (nm.getNotificationChannel(LEGACY_SILENT_ALERT_CHANNEL_ID) != null) {
+                nm.deleteNotificationChannel(LEGACY_SILENT_ALERT_CHANNEL_ID)
+            }
+        } catch (_: Exception) {
+            // Ignore cleanup errors
+        }
+
         if (nm.getNotificationChannel(LOCK_ALERT_CHANNEL_ID) != null) return
+
+        val alertSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        val audioAttrs = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
 
         val channel = NotificationChannel(
             LOCK_ALERT_CHANNEL_ID,
@@ -251,8 +317,10 @@ object LockScreenLauncher {
         ).apply {
             description = "লক করা অ্যাপ খুললে বা ৩০ মিনিট সময় শেষ হলে কুইজ স্ক্রিন দেখায়"
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-            setSound(null, null)
-            enableVibration(false)
+            enableVibration(true)
+            vibrationPattern = longArrayOf(0L, 150L)
+            setSound(alertSoundUri, audioAttrs)
+            setBypassDnd(true)
             setShowBadge(false)
         }
         nm.createNotificationChannel(channel)
