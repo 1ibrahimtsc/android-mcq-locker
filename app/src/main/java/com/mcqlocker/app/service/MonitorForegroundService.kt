@@ -13,6 +13,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -46,6 +49,15 @@ class MonitorForegroundService : Service() {
     private var lastNotificationTitle: String? = null
     private var lastNotificationBody: String? = null
     private var screenReceiverRegistered = false
+    private var lastLockEnforcementMs = 0L
+    private var audioFocusRequest: AudioFocusRequest? = null
+    private var hasBlockingAudioFocus = false
+
+    private val audioFocusChangeListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
+        hasBlockingAudioFocus = focusChange == AudioManager.AUDIOFOCUS_GAIN ||
+            focusChange == AudioManager.AUDIOFOCUS_GAIN_TRANSIENT ||
+            focusChange == AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE
+    }
 
     companion object {
         const val ACTION_RELOCK_EXPIRED = "com.mcqlocker.app.ACTION_RELOCK_EXPIRED"
@@ -60,6 +72,7 @@ class MonitorForegroundService : Service() {
         private const val WATCHDOG_INTERVAL_DISABLED_MS = 10_000L
         private const val WATCHDOG_INTERVAL_SCREEN_OFF_MS = 10_000L
         private const val SCREEN_ON_RESUME_DELAY_MS = 300L
+        private const val LOCK_ALERT_GRACE_AFTER_HOME_MS = 30_000L
 
         private const val RELOCK_ALARM_REQUEST_CODE = 2026
         private const val RELOCK_SHOW_INTENT_REQUEST_CODE = 2030
@@ -317,6 +330,7 @@ class MonitorForegroundService : Service() {
     override fun onDestroy() {
         handler.removeCallbacks(watchdogRunnable)
         unregisterScreenStateReceiver()
+        abandonBlockingAudioFocus()
         super.onDestroy()
     }
 
@@ -374,6 +388,10 @@ class MonitorForegroundService : Service() {
         }
         lastKnownUnlocked = unlockedNow
 
+        if (!config.lockerEnabled) {
+            abandonBlockingAudioFocus()
+        }
+
         if (config.lockerEnabled && screenOn && fgPkg != null) {
             // 1. Always block dedicated YouTube video downloader apps (even when unlocked)
             if (config.blockYoutubeDownload && repository.isYoutubeDownloaderApp(fgPkg)) {
@@ -386,12 +404,23 @@ class MonitorForegroundService : Service() {
                     isDownloaderBlock = true
                 )
             } else if (!unlockedNow && repository.isAppLocked(fgPkg)) {
-                // 2. Primary Android Go lock enforcement via UsageStatsManager +
-                //    direct startActivity + IMPORTANCE_HIGH / PRIORITY_MAX FullScreenIntent alert
+                // 2. Primary Android Go lock enforcement via UsageStatsManager:
+                //    AudioFocus pause + Home screen redirect + startActivity +
+                //    IMPORTANCE_HIGH / PRIORITY_MAX FullScreenIntent alert
                 triggerLockQuizOverlayOrFullScreenAlert(blockedPackage = fgPkg)
-            } else if (fgPkg != packageName && !repository.isAppLocked(fgPkg)) {
-                // User left the locked app (e.g., pressed Home) -> clear any pending lock alert
-                LockScreenLauncher.cancelLockAlert(this)
+            } else {
+                // User is no longer in a locked app (e.g., redirected to Home, in LockQuizActivity, or unlocked)
+                abandonBlockingAudioFocus()
+                if (unlockedNow) {
+                    LockScreenLauncher.cancelLockAlert(this)
+                } else if (fgPkg != packageName &&
+                    !repository.isAppLocked(fgPkg) &&
+                    now - lastLockEnforcementMs > LOCK_ALERT_GRACE_AFTER_HOME_MS
+                ) {
+                    // Keep the full-screen/heads-up notification visible briefly after sending to Home
+                    // so the user can tap it to open LockQuizActivity; clear once stale.
+                    LockScreenLauncher.cancelLockAlert(this)
+                }
             }
         }
 
@@ -404,6 +433,19 @@ class MonitorForegroundService : Service() {
         isDownloaderBlock: Boolean = false,
         force: Boolean = false
     ) {
+        if (LockQuizActivity.isVisible && !force) return
+
+        if (!LockQuizActivity.isVisible) {
+            // 1. Grab transient exclusive AudioFocus so YouTube / Shorts / games pause immediately
+            requestBlockingAudioFocus()
+
+            // 2. Send user to the Home screen so Android Go cannot keep the locked app open
+            //    even when background startActivity() for LockQuizActivity is restricted.
+            sendUserToHomeScreen()
+        }
+
+        // 3. Also attempt startActivity(LockQuizActivity) + post IMPORTANCE_HIGH / PRIORITY_MAX
+        //    FullScreenIntent notification so the user can tap it to take the quiz.
         LockScreenLauncher.launchLockScreen(
             context = this,
             blockedPackage = blockedPackage,
@@ -411,6 +453,73 @@ class MonitorForegroundService : Service() {
             isDownloaderBlock = isDownloaderBlock,
             force = force
         )
+    }
+
+    private fun sendUserToHomeScreen() {
+        try {
+            val homeIntent = Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_HOME)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            startActivity(homeIntent)
+            lastLockEnforcementMs = System.currentTimeMillis()
+        } catch (_: Exception) {
+            // Ignore if OEM blocks Home intent in background
+        }
+    }
+
+    private fun requestBlockingAudioFocus() {
+        val audioManager = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val request = audioFocusRequest ?: AudioFocusRequest.Builder(
+                    AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE
+                )
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build()
+                    )
+                    .setAcceptsDelayedFocusGain(false)
+                    .setWillPauseWhenDucked(true)
+                    .setOnAudioFocusChangeListener(audioFocusChangeListener)
+                    .build()
+                    .also { audioFocusRequest = it }
+
+                val result = audioManager.requestAudioFocus(request)
+                hasBlockingAudioFocus = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            } else {
+                @Suppress("DEPRECATION")
+                val result = audioManager.requestAudioFocus(
+                    audioFocusChangeListener,
+                    AudioManager.STREAM_MUSIC,
+                    AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE
+                )
+                hasBlockingAudioFocus = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            }
+        } catch (_: Exception) {
+            // Ignore transient AudioManager errors
+        }
+    }
+
+    private fun abandonBlockingAudioFocus() {
+        if (!hasBlockingAudioFocus) return
+        val audioManager = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                audioFocusRequest?.let { request ->
+                    audioManager.abandonAudioFocusRequest(request)
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                audioManager.abandonAudioFocus(audioFocusChangeListener)
+            }
+        } catch (_: Exception) {
+            // Ignore AudioManager cleanup errors
+        } finally {
+            hasBlockingAudioFocus = false
+        }
     }
 
     private fun enforceLockOnActiveApp(
