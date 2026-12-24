@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Network access for Supabase Auth and RPC calls -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <!-- Required for listing Chrome, YouTube, Games, and Downloaders -->
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"
@@ -28,6 +32,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
+        android:name=".McqLockerApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -57,6 +62,12 @@
             android:showWhenLocked="true"
             android:theme="@style/Theme.MCQAppLocker.LockScreen"
             android:turnScreenOn="true" />
+
+        <!-- Student Supabase Email/Password Authentication -->
+        <activity
+            android:name=".ui.StudentLoginActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.MainActivity" />
 
         <!-- Parent Settings (App selection, PIN, Question Bank, Mastery settings) -->
         <activity

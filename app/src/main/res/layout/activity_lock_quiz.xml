@@ -29,9 +29,86 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="১০টি প্রশ্নে ৮০% সঠিক উত্তর দিলে ৩০ মিনিটের জন্য আনলক হবে"
+            android:text="পরীক্ষায় পাস করলে আনলক সময় পাওয়া যাবে"
             android:textColor="#E2E8F0"
             android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- LOADING / LOGIN REQUIRED / ERROR STATE VIEW -->
+    <LinearLayout
+        android:id="@+id/statusStateContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="@color/bg_card"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="22dp">
+
+                <ProgressBar
+                    android:id="@+id/progressExamLoading"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvStatusStateTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:text="প্রশ্ন লোড হচ্ছে..."
+                    android:textColor="@color/text_primary"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvStatusStateMessage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:lineSpacingExtra="3dp"
+                    android:text="সার্ভার থেকে পরীক্ষা আনা হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন।"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnStatusPrimaryAction"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="16dp"
+                    android:text="🔄 আবার চেষ্টা করুন"
+                    android:textAllCaps="false"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    app:cornerRadius="12dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnStatusGoHome"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="🏠 হোম স্ক্রিনে ফিরে যান"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_secondary" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 
     <!-- QUIZ VIEW -->
@@ -40,7 +117,8 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:visibility="gone">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -69,7 +147,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="গণিত · প্রশ্ন ১/১০"
+                    android:text="প্রশ্ন ১/২০"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -81,7 +159,7 @@
                     android:background="@drawable/bg_badge_retry"
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="4dp"
-                    android:text="✨ নতুন প্রশ্ন"
+                    android:text="MCQ"
                     android:textColor="@color/purple"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -130,12 +208,33 @@
                             android:visibility="gone" />
                     </LinearLayout>
 
+                    <!-- MCQ & True/False option buttons -->
                     <LinearLayout
                         android:id="@+id/optionsContainer"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:orientation="vertical" />
+
+                    <!-- Fill-in-the-blank answer input -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/fillBlankLayout"
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:hint="সঠিক উত্তর লিখুন"
+                        android:visibility="gone">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etFillBlankAnswer"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:imeOptions="actionDone"
+                            android:inputType="text"
+                            android:singleLine="true"
+                            android:textSize="16sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -145,21 +244,39 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:gravity="center"
-                android:text="একটি সঠিক উত্তর বেছে নিন"
+                android:text="সঠিক উত্তর দিন"
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnNextQuestion"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:enabled="false"
-                android:text="পরবর্তী ➡️"
-                android:textAllCaps="false"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                app:cornerRadius="12dp" />
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPrevQuestion"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="54dp"
+                    android:layout_marginEnd="8dp"
+                    android:text="⬅️ পূর্ববর্তী"
+                    android:textAllCaps="false"
+                    android:visibility="gone"
+                    app:cornerRadius="12dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnNextQuestion"
+                    android:layout_width="0dp"
+                    android:layout_height="54dp"
+                    android:layout_weight="1"
+                    android:enabled="false"
+                    android:text="পরবর্তী ➡️"
+                    android:textAllCaps="false"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="12dp" />
+            </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnGoHomeFromQuiz"
@@ -174,7 +291,7 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- RESULT & FULL REVIEW VIEW (Shows BOTH Correct & Wrong Answers) -->
+    <!-- RESULT & FULL REVIEW VIEW (Server-graded Correct & Wrong Answers) -->
     <LinearLayout
         android:id="@+id/resultContainer"
         android:layout_width="match_parent"
@@ -212,7 +329,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="সঠিক: ৮/১০ (৮০%) · ভুল: ২টি"
+                    android:text="স্কোর: ৮০%"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -240,7 +357,7 @@
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
                         android:padding="0dp"
-                        android:text="সব (১০)"
+                        android:text="সব"
                         android:textAllCaps="false"
                         android:textSize="12sp" />
 
@@ -252,7 +369,7 @@
                         android:layout_marginHorizontal="4dp"
                         android:layout_weight="1"
                         android:padding="0dp"
-                        android:text="❌ ভুল (২)"
+                        android:text="❌ ভুল"
                         android:textAllCaps="false"
                         android:textSize="12sp" />
 
@@ -264,7 +381,7 @@
                         android:layout_marginStart="4dp"
                         android:layout_weight="1"
                         android:padding="0dp"
-                        android:text="✅ সঠিক (৮)"
+                        android:text="✅ সঠিক"
                         android:textAllCaps="false"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -295,7 +412,7 @@
                 android:id="@+id/btnResultAction"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:text="🔓 ৩০ মিনিটের জন্য আনলক করুন"
+                android:text="🔓 আনলক করুন"
                 android:textAllCaps="false"
                 android:textSize="15sp"
                 android:textStyle="bold"

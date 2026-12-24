@@ -90,6 +90,7 @@ class ParentSettingsActivity : AppCompatActivity() {
         binding.etPassPercent.setText(c.passPercent.toString())
         binding.etUnlockMinutes.setText(c.unlockMinutes.toString())
         binding.etParentPin.setText(c.parentPin)
+        binding.etExamProfileId.setText(repository.getEffectiveExamProfileId())
 
         if (c.masteryStreakThreshold >= 5) {
             binding.rbStreak5.isChecked = true
@@ -159,22 +160,28 @@ class ParentSettingsActivity : AppCompatActivity() {
         val unlockMinutes = binding.etUnlockMinutes.text.toString().toIntOrNull()?.coerceIn(1, 240) ?: 30
         val streakThreshold = if (binding.rbStreak5.isChecked) 5 else 4
         val pin = binding.etParentPin.text.toString().trim()
+        val profileId = binding.etExamProfileId.text.toString().trim()
 
         if (pin.length < 4) {
             Toast.makeText(this, "পিন কমপক্ষে ৪ সংখ্যার হতে হবে", Toast.LENGTH_SHORT).show()
             return
         }
 
+        val previousProfileId = repository.getEffectiveExamProfileId()
         val updated = repository.getConfig().copy(
             quizSize = quizSize,
             passPercent = passPercent,
             unlockMinutes = unlockMinutes,
             masteryStreakThreshold = streakThreshold,
-            parentPin = pin
+            parentPin = pin,
+            examProfileId = profileId.ifEmpty { null }
         )
         repository.saveConfig(updated)
-        // Clear pending quiz session if quiz size changed
+        // Clear pending quiz sessions if rules or profile changed
         repository.saveActiveSession(null)
+        if (repository.getEffectiveExamProfileId() != previousProfileId) {
+            repository.saveRemoteActiveSession(null)
+        }
         MonitorForegroundService.startOrUpdate(this)
 
         Toast.makeText(

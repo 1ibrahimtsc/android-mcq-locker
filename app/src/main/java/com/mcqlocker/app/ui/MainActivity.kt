@@ -14,11 +14,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import com.mcqlocker.app.R
 import com.mcqlocker.app.data.LockerRepository
 import com.mcqlocker.app.databinding.ActivityMainBinding
 import com.mcqlocker.app.service.MonitorForegroundService
+import com.mcqlocker.app.supabase.SupabaseManager
 import com.mcqlocker.app.util.PermissionHelper
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
@@ -58,6 +61,7 @@ class MainActivity : AppCompatActivity() {
         MonitorForegroundService.markForegroundPackage(packageName)
         MonitorForegroundService.startOrUpdate(this)
         refreshAll()
+        syncSupabaseSessionAndUnlock()
         uiHandler.post(ticker)
     }
 
@@ -81,6 +85,18 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnParentSettings.setOnClickListener {
             promptParentPin()
+        }
+
+        binding.btnStudentAuthAction.setOnClickListener {
+            startActivity(Intent(this, StudentLoginActivity::class.java))
+        }
+
+        binding.btnLastExamResult.setOnClickListener {
+            val attemptId = repository.getLastCompletedAttemptId() ?: return@setOnClickListener
+            val intent = Intent(this, LockQuizActivity::class.java).apply {
+                putExtra(LockQuizActivity.EXTRA_VIEW_RESULT_ATTEMPT_ID, attemptId)
+            }
+            startActivity(intent)
         }
 
         binding.btnPermAccessibility.setOnClickListener {
@@ -149,6 +165,8 @@ class MainActivity : AppCompatActivity() {
         val remainingMs = repository.getRemainingUnlockMs()
 
         binding.btnStudyMode.visibility = if (config.allowStudyMode) View.VISIBLE else View.GONE
+        binding.btnLastExamResult.visibility =
+            if (repository.getLastCompletedAttemptId() != null) View.VISIBLE else View.GONE
 
         if (!config.lockerEnabled) {
             binding.tvStatusBadge.text = "⏸️ লকার বন্ধ আছে"
@@ -258,6 +276,48 @@ class MainActivity : AppCompatActivity() {
         } else {
             button.text = optionalLabel
             button.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
+        }
+    }
+
+    private fun syncSupabaseSessionAndUnlock() {
+        if (!SupabaseManager.isConfigured()) {
+            binding.tvStudentAuthStatus.text = "⚠️ local.properties-এ Supabase কনফিগার করা নেই"
+            binding.btnStudentAuthAction.text = "সেটআপ"
+            return
+        }
+
+        lifecycleScope.launch {
+            val loggedIn = SupabaseManager.awaitSessionReady(this@MainActivity)
+            val email = SupabaseManager.currentUserEmail(this@MainActivity)
+
+            if (loggedIn) {
+                binding.tvStudentAuthStatus.text = "✅ লগইন আছে: ${email ?: "Student"}"
+                binding.tvStudentAuthStatus.setTextColor(
+                    ContextCompat.getColor(this@MainActivity, R.color.success)
+                )
+                binding.btnStudentAuthAction.text = "অ্যাকাউন্ট"
+
+                val unlockResult = SupabaseManager.getUnlock(this@MainActivity)
+                if (unlockResult.isSuccess) {
+                    val syncedUntilMs = repository.syncUnlockedUntilMs(unlockResult.getOrNull())
+                    if (syncedUntilMs > System.currentTimeMillis()) {
+                        MonitorForegroundService.scheduleRelockAlarm(
+                            this@MainActivity,
+                            syncedUntilMs
+                        )
+                    } else {
+                        MonitorForegroundService.cancelRelockAlarm(this@MainActivity)
+                    }
+                    MonitorForegroundService.startOrUpdate(this@MainActivity)
+                    refreshStatusCard()
+                }
+            } else {
+                binding.tvStudentAuthStatus.text = "⚠️ এক্সাম দিতে শিক্ষার্থী লগইন করুন"
+                binding.tvStudentAuthStatus.setTextColor(
+                    ContextCompat.getColor(this@MainActivity, R.color.danger)
+                )
+                binding.btnStudentAuthAction.text = "লগইন"
+            }
         }
     }
 

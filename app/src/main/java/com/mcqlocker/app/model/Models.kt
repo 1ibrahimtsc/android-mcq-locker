@@ -137,5 +137,7 @@ data class LockerConfig(
     @SerializedName("lockerEnabled")
     val lockerEnabled: Boolean = true,
     @SerializedName("parentPin")
-    val parentPin: String = "1234"
+    val parentPin: String = "1234",
+    @SerializedName("examProfileId")
+    val examProfileId: String? = null
 )

@@ -12,6 +12,11 @@ import com.mcqlocker.app.model.LockerConfig
 import com.mcqlocker.app.model.Question
 import com.mcqlocker.app.model.QuestionStat
 import com.mcqlocker.app.model.QuizHistoryRecord
+import com.mcqlocker.app.supabase.ExamContentParser
+import com.mcqlocker.app.supabase.RemoteActiveExamSession
+import com.mcqlocker.app.supabase.RemoteExamQuestion
+import com.mcqlocker.app.supabase.SupabaseManager
+import kotlinx.serialization.builtins.ListSerializer
 import java.io.File
 import kotlin.math.abs
 
@@ -30,6 +35,8 @@ class LockerRepository(context: Context) {
     private val customQuestionsFile = File(appContext.filesDir, "custom_questions.json")
     private val historyFile = File(appContext.filesDir, "quiz_history.json")
     private val sessionFile = File(appContext.filesDir, "active_quiz_session.json")
+    private val remoteSessionFile = File(appContext.filesDir, "remote_exam_session.json")
+    private val lastRemoteQuestionsFile = File(appContext.filesDir, "last_remote_questions.json")
 
     companion object {
         private const val PREFS_NAME = "mcq_app_locker_prefs"
@@ -39,6 +46,8 @@ class LockerRepository(context: Context) {
         private const val KEY_LOCKED_APPS_INITIALIZED = "locked_apps_initialized"
         private const val KEY_RETRY_QUEUE = "retry_queue_json"
         private const val KEY_YT_BLOCK_COUNT = "yt_download_block_count"
+        private const val KEY_LAST_REMOTE_ATTEMPT_ID = "last_remote_attempt_id"
+        private const val KEY_LAST_REMOTE_QUESTIONS_ATTEMPT_ID = "last_remote_questions_attempt_id"
 
         /** Default browsers, YouTube, and common video/social apps pre-selected on first install */
         val DEFAULT_LOCK_CANDIDATE_PACKAGES = setOf(
@@ -144,6 +153,100 @@ class LockerRepository(context: Context) {
     @Synchronized
     fun forceLockNow() {
         prefs.edit().putLong(KEY_UNLOCKED_UNTIL, 0L).apply()
+    }
+
+    /**
+     * Synchronizes local unlock expiration with the authoritative server timestamp from
+     * `get_unlock("android_locker")` or `submit_exam`.
+     */
+    @Synchronized
+    fun syncUnlockedUntilMs(
+        serverUnlockedUntilMs: Long?,
+        nowMs: Long = System.currentTimeMillis()
+    ): Long {
+        val next = if (serverUnlockedUntilMs != null && serverUnlockedUntilMs > nowMs) {
+            serverUnlockedUntilMs
+        } else {
+            0L
+        }
+        prefs.edit().putLong(KEY_UNLOCKED_UNTIL, next).apply()
+        return next
+    }
+
+    fun getEffectiveExamProfileId(): String {
+        val configured = getConfig().examProfileId?.trim().orEmpty()
+        return configured.ifEmpty { SupabaseManager.defaultProfileId() }
+    }
+
+    // ---------- Remote Supabase Exam Session & Last Result Cache ----------
+
+    @Synchronized
+    fun getRemoteActiveSession(): RemoteActiveExamSession? {
+        if (!remoteSessionFile.exists()) return null
+        return try {
+            val raw = remoteSessionFile.readText(Charsets.UTF_8)
+            ExamContentParser.json.decodeFromString(RemoteActiveExamSession.serializer(), raw)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    @Synchronized
+    fun saveRemoteActiveSession(session: RemoteActiveExamSession?) {
+        if (session == null) {
+            if (remoteSessionFile.exists()) remoteSessionFile.delete()
+            return
+        }
+        val encoded = ExamContentParser.json.encodeToString(
+            RemoteActiveExamSession.serializer(),
+            session
+        )
+        writeAtomic(remoteSessionFile, encoded)
+    }
+
+    fun getLastCompletedAttemptId(): String? {
+        return prefs.getString(KEY_LAST_REMOTE_ATTEMPT_ID, null)?.takeIf { it.isNotBlank() }
+    }
+
+    @Synchronized
+    fun saveLastCompletedAttempt(
+        attemptId: String,
+        questions: List<RemoteExamQuestion>
+    ) {
+        prefs.edit()
+            .putString(KEY_LAST_REMOTE_ATTEMPT_ID, attemptId)
+            .putString(KEY_LAST_REMOTE_QUESTIONS_ATTEMPT_ID, attemptId)
+            .apply()
+        val encoded = ExamContentParser.json.encodeToString(
+            ListSerializer(RemoteExamQuestion.serializer()),
+            questions
+        )
+        writeAtomic(lastRemoteQuestionsFile, encoded)
+    }
+
+    @Synchronized
+    fun getCachedQuestionsForAttempt(attemptId: String): List<RemoteExamQuestion> {
+        val cachedId = prefs.getString(KEY_LAST_REMOTE_QUESTIONS_ATTEMPT_ID, null)
+        if (cachedId != attemptId || !lastRemoteQuestionsFile.exists()) return emptyList()
+        return try {
+            val raw = lastRemoteQuestionsFile.readText(Charsets.UTF_8)
+            ExamContentParser.json.decodeFromString(
+                ListSerializer(RemoteExamQuestion.serializer()),
+                raw
+            )
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    @Synchronized
+    fun clearRemoteExamCache() {
+        if (remoteSessionFile.exists()) remoteSessionFile.delete()
+        if (lastRemoteQuestionsFile.exists()) lastRemoteQuestionsFile.delete()
+        prefs.edit()
+            .remove(KEY_LAST_REMOTE_ATTEMPT_ID)
+            .remove(KEY_LAST_REMOTE_QUESTIONS_ATTEMPT_ID)
+            .apply()
     }
 
     // ---------- Locked Apps Selection ----------
