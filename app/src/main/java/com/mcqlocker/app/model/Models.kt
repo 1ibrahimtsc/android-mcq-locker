@@ -131,7 +131,7 @@ data class LockerConfig(
     @SerializedName("blockYoutubeDownload")
     val blockYoutubeDownload: Boolean = true,
     @SerializedName("protectSettings")
-    val protectSettings: Boolean = false,
+    val protectSettings: Boolean = true,
     @SerializedName("allowStudyMode")
     val allowStudyMode: Boolean = true,
     @SerializedName("lockerEnabled")

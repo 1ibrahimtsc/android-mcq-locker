@@ -15,6 +15,7 @@ import androidx.core.app.NotificationCompat
 import com.mcqlocker.app.R
 import com.mcqlocker.app.ui.LockQuizActivity
 import com.mcqlocker.app.ui.MainActivity
+import com.mcqlocker.app.ui.SettingsPinLockActivity
 import com.mcqlocker.app.util.PermissionHelper
 
 /**
@@ -32,6 +33,8 @@ object LockScreenLauncher {
     private const val LOCK_ALERT_PENDING_INTENT_CODE = 2028
     private const val IMMEDIATE_LOCK_ALARM_REQUEST_CODE = 2027
     private const val IMMEDIATE_SHOW_INTENT_REQUEST_CODE = 2029
+    private const val SETTINGS_PIN_ALERT_PENDING_INTENT_CODE = 2031
+    private const val SETTINGS_PIN_ALARM_REQUEST_CODE = 2032
 
     private const val MIN_LAUNCH_INTERVAL_MS = 1_200L
     private const val MIN_FULLSCREEN_RETRIGGER_MS = 5_000L
@@ -70,6 +73,78 @@ object LockScreenLauncher {
             putExtra(LockQuizActivity.EXTRA_BLOCKED_PACKAGE, blockedPackage)
             putExtra(LockQuizActivity.EXTRA_RELOCK_EXPIRED, isRelockExpiration)
             putExtra(LockQuizActivity.EXTRA_IS_DOWNLOADER_BLOCK, isDownloaderBlock)
+        }
+    }
+
+    fun buildSettingsPinLockIntent(context: Context): Intent {
+        return Intent(context, SettingsPinLockActivity::class.java).apply {
+            addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or
+                    Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS or
+                    Intent.FLAG_ACTIVITY_NO_USER_ACTION
+            )
+        }
+    }
+
+    /**
+     * Multi-layer launcher for [SettingsPinLockActivity] so `com.android.settings` is always
+     * protected behind Parent PIN even on Android Go without Overlay/Accessibility.
+     */
+    fun launchSettingsPinLock(
+        context: Context,
+        blockedPackage: String = SettingsLockPolicy.ANDROID_SETTINGS_PACKAGE,
+        force: Boolean = false
+    ) {
+        if (SettingsPinLockActivity.isVisible && !force) return
+
+        val now = System.currentTimeMillis()
+        if (!force &&
+            blockedPackage == lastBlockedPackage &&
+            now - lastLaunchMs < MIN_LAUNCH_INTERVAL_MS
+        ) {
+            return
+        }
+        lastLaunchMs = now
+        lastBlockedPackage = blockedPackage
+
+        val pinIntent = buildSettingsPinLockIntent(context)
+
+        var directStarted = false
+        try {
+            context.startActivity(pinIntent)
+            directStarted = true
+        } catch (_: Exception) {
+            directStarted = false
+        }
+
+        val shouldPostFullScreenAlert = force ||
+            blockedPackage != lastAlertedPackage ||
+            now - lastAlertMs >= MIN_FULLSCREEN_RETRIGGER_MS
+        if (shouldPostFullScreenAlert) {
+            postFullScreenLockNotification(
+                context = context,
+                lockIntent = pinIntent,
+                blockedPackage = blockedPackage,
+                isRelockExpiration = false,
+                isDownloaderBlock = false,
+                isSettingsPinLock = true
+            )
+            lastAlertMs = now
+            lastAlertedPackage = blockedPackage
+        }
+
+        val needsAndroidGoAlarmFallback = !directStarted ||
+            !PermissionHelper.hasDirectBackgroundLaunchCapability(context)
+        if (needsAndroidGoAlarmFallback) {
+            triggerImmediateAlarmActivityLaunch(
+                context = context,
+                lockIntent = pinIntent,
+                force = force,
+                requestCode = SETTINGS_PIN_ALARM_REQUEST_CODE
+            )
         }
     }
 
@@ -162,19 +237,29 @@ object LockScreenLauncher {
 
         try {
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-            val dummyIntent = Intent(context, LockQuizActivity::class.java)
-            val pendingIntent = PendingIntent.getActivity(
-                context,
-                IMMEDIATE_LOCK_ALARM_REQUEST_CODE,
-                dummyIntent,
-                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
-            )
-            if (pendingIntent != null) {
-                alarmManager.cancel(pendingIntent)
-                pendingIntent.cancel()
-            }
+            cancelPendingActivityAlarm(alarmManager, context, LockQuizActivity::class.java, IMMEDIATE_LOCK_ALARM_REQUEST_CODE)
+            cancelPendingActivityAlarm(alarmManager, context, SettingsPinLockActivity::class.java, SETTINGS_PIN_ALARM_REQUEST_CODE)
         } catch (_: Exception) {
             // Ignore alarm cancellation errors
+        }
+    }
+
+    private fun cancelPendingActivityAlarm(
+        alarmManager: AlarmManager,
+        context: Context,
+        activityClass: Class<*>,
+        requestCode: Int
+    ) {
+        val dummyIntent = Intent(context, activityClass)
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            requestCode,
+            dummyIntent,
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+        )
+        if (pendingIntent != null) {
+            alarmManager.cancel(pendingIntent)
+            pendingIntent.cancel()
         }
     }
 
@@ -199,7 +284,8 @@ object LockScreenLauncher {
     private fun triggerImmediateAlarmActivityLaunch(
         context: Context,
         lockIntent: Intent,
-        force: Boolean
+        force: Boolean,
+        requestCode: Int = IMMEDIATE_LOCK_ALARM_REQUEST_CODE
     ) {
         val now = System.currentTimeMillis()
         if (!force && now - lastAlarmTriggerMs < MIN_ALARM_TRIGGER_INTERVAL_MS) return
@@ -211,7 +297,7 @@ object LockScreenLauncher {
 
         val activityPendingIntent = createActivityPendingIntent(
             context = context,
-            requestCode = IMMEDIATE_LOCK_ALARM_REQUEST_CODE,
+            requestCode = requestCode,
             intent = lockIntent
         )
 
@@ -241,27 +327,31 @@ object LockScreenLauncher {
         lockIntent: Intent,
         blockedPackage: String,
         isRelockExpiration: Boolean,
-        isDownloaderBlock: Boolean
+        isDownloaderBlock: Boolean,
+        isSettingsPinLock: Boolean = false
     ) {
         ensureAlertChannel(context)
 
         val fullScreenPendingIntent = createActivityPendingIntent(
             context = context,
-            requestCode = LOCK_ALERT_PENDING_INTENT_CODE,
+            requestCode = if (isSettingsPinLock) SETTINGS_PIN_ALERT_PENDING_INTENT_CODE else LOCK_ALERT_PENDING_INTENT_CODE,
             intent = lockIntent
         )
 
         val appLabel = resolveAppLabel(context, blockedPackage)
         val title = when {
+            isSettingsPinLock -> "🛡️ Settings অভিভাবক পিনে লক আছে"
             isDownloaderBlock -> "⛔ ডাউনলোডার অ্যাপ বন্ধ করা হয়েছে"
             isRelockExpiration -> "⏰ ৩০ মিনিট আনলক সময় শেষ!"
             else -> "🔒 $appLabel লক করা আছে"
         }
         val body = when {
+            isSettingsPinLock -> "Android Settings খুলতে অভিভাবক পিন দিন — এখানে ট্যাপ করুন"
             isDownloaderBlock -> "ইউটিউব ভিডিও ডাউনলোডার ব্যবহার বন্ধ আছে"
             isRelockExpiration -> "আবার ব্যবহার করতে MCQ কুইজ দিন — এখানে ট্যাপ করুন"
             else -> "আনলক করতে MCQ কুইজ দিতে এখানে ট্যাপ করুন"
         }
+        val actionLabel = if (isSettingsPinLock) "🔐 পিন দিন" else "📝 MCQ কুইজ দিন"
 
         val notification = NotificationCompat.Builder(context, LOCK_ALERT_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_lock_status)
@@ -275,7 +365,7 @@ object LockScreenLauncher {
             .setOnlyAlertOnce(false)
             .setContentIntent(fullScreenPendingIntent)
             .setFullScreenIntent(fullScreenPendingIntent, true)
-            .addAction(R.drawable.ic_lock_status, "📝 MCQ কুইজ দিন", fullScreenPendingIntent)
+            .addAction(R.drawable.ic_lock_status, actionLabel, fullScreenPendingIntent)
             .build()
 
         try {

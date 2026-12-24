@@ -19,6 +19,7 @@ import com.mcqlocker.app.R
 import com.mcqlocker.app.data.LockerRepository
 import com.mcqlocker.app.databinding.ActivityMainBinding
 import com.mcqlocker.app.service.MonitorForegroundService
+import com.mcqlocker.app.service.SettingsLockPolicy
 import com.mcqlocker.app.supabase.SupabaseManager
 import com.mcqlocker.app.util.PermissionHelper
 import kotlinx.coroutines.launch
@@ -100,43 +101,51 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnPermAccessibility.setOnClickListener {
-            if (PermissionHelper.isAndroidGoOrLowRam(this) &&
-                !PermissionHelper.isAccessibilityEnabled(this)
-            ) {
-                Toast.makeText(
-                    this,
-                    "Android Go ফোনে Accessibility বাধ্যতামূলক নয় — Usage Data Access দিয়েই অ্যাপ লক কাজ করবে।",
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-            if (!PermissionHelper.openAccessibilitySettings(this)) {
-                Toast.makeText(this, "এই ফোনে Accessibility সেটিংস পাওয়া যায়নি (ঐচ্ছিক)।", Toast.LENGTH_SHORT).show()
+            runWithSettingsAccess {
+                if (PermissionHelper.isAndroidGoOrLowRam(this) &&
+                    !PermissionHelper.isAccessibilityEnabled(this)
+                ) {
+                    Toast.makeText(
+                        this,
+                        "Android Go ফোনে Accessibility বাধ্যতামূলক নয় — Usage Data Access দিয়েই অ্যাপ লক কাজ করবে।",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+                if (!PermissionHelper.openAccessibilitySettings(this)) {
+                    Toast.makeText(this, "এই ফোনে Accessibility সেটিংস পাওয়া যায়নি (ঐচ্ছিক)।", Toast.LENGTH_SHORT).show()
+                }
             }
         }
 
         binding.btnPermOverlay.setOnClickListener {
-            if (PermissionHelper.isAndroidGoOrLowRam(this) &&
-                !PermissionHelper.isOverlayPermissionGranted(this)
-            ) {
-                Toast.makeText(
-                    this,
-                    "Android Go ফোনে Overlay বাধ্যতামূলক নয় — Usage Data Access ও Foreground Service দিয়েই লক কাজ করবে।",
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-            if (!PermissionHelper.openOverlaySettings(this)) {
-                Toast.makeText(this, "এই ফোনে Overlay ফিচার সাপোর্ট করে না (ঐচ্ছিক)।", Toast.LENGTH_SHORT).show()
+            runWithSettingsAccess {
+                if (PermissionHelper.isAndroidGoOrLowRam(this) &&
+                    !PermissionHelper.isOverlayPermissionGranted(this)
+                ) {
+                    Toast.makeText(
+                        this,
+                        "Android Go ফোনে Overlay বাধ্যতামূলক নয় — Usage Data Access ও Foreground Service দিয়েই লক কাজ করবে।",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+                if (!PermissionHelper.openOverlaySettings(this)) {
+                    Toast.makeText(this, "এই ফোনে Overlay ফিচার সাপোর্ট করে না (ঐচ্ছিক)।", Toast.LENGTH_SHORT).show()
+                }
             }
         }
 
         binding.btnPermUsage.setOnClickListener {
-            if (!PermissionHelper.openUsageAccessSettings(this)) {
-                Toast.makeText(this, "Settings থেকে Usage Data Access চালু করুন", Toast.LENGTH_LONG).show()
+            runWithSettingsAccess {
+                if (!PermissionHelper.openUsageAccessSettings(this)) {
+                    Toast.makeText(this, "Settings থেকে Usage Data Access চালু করুন", Toast.LENGTH_LONG).show()
+                }
             }
         }
 
         binding.btnPermBattery.setOnClickListener {
-            PermissionHelper.requestIgnoreBatteryOptimization(this)
+            runWithSettingsAccess {
+                PermissionHelper.requestIgnoreBatteryOptimization(this)
+            }
         }
 
         binding.btnPermNotification.setOnClickListener {
@@ -145,12 +154,16 @@ class MainActivity : AppCompatActivity() {
             ) {
                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             } else {
-                PermissionHelper.openNotificationSettings(this)
+                runWithSettingsAccess {
+                    PermissionHelper.openNotificationSettings(this)
+                }
             }
         }
 
         binding.btnPermAdmin.setOnClickListener {
-            deviceAdminLauncher.launch(PermissionHelper.createDeviceAdminIntent(this))
+            runWithSettingsAccess {
+                deviceAdminLauncher.launch(PermissionHelper.createDeviceAdminIntent(this))
+            }
         }
     }
 
@@ -193,8 +206,7 @@ class MainActivity : AppCompatActivity() {
             "ইউটিউব ডাউনলোড ব্লক বন্ধ আছে"
         }
         binding.tvRuleSummary.text =
-            "নির্বাচিত লক অ্যাপ: ${repository.getLockedPackages().size}টি · $ytText · " +
-                "পরপর ${config.masteryStreakThreshold} বার সঠিক = ১ মাস আসবে না"
+            "নির্বাচিত লক অ্যাপ: ${repository.getLockedPackages().size}টি · Settings পিন লক · $ytText"
     }
 
     private fun refreshStatsCard() {
@@ -321,7 +333,35 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun promptParentPin() {
+    /**
+     * Allows frictionless Settings navigation during first-time setup before core permissions
+     * are granted; once core setup is complete, requires Parent PIN so students cannot open
+     * Android Settings through the setup checklist buttons.
+     */
+    private fun runWithSettingsAccess(openSettingsAction: () -> Unit) {
+        if (!PermissionHelper.isCoreSetupReady(this)) {
+            repository.grantSettingsPinUnlock(SettingsLockPolicy.INITIAL_SETUP_GRACE_MINUTES)
+            openSettingsAction()
+            return
+        }
+        if (repository.isSettingsPinUnlocked()) {
+            openSettingsAction()
+            return
+        }
+        promptParentPin(
+            message = "Android Settings খুলতে অভিভাবক পিন দিন (৫ মিনিটের জন্য আনলক হবে)।"
+        ) {
+            repository.grantSettingsPinUnlock(SettingsLockPolicy.DEFAULT_PIN_UNLOCK_MINUTES)
+            openSettingsAction()
+        }
+    }
+
+    private fun promptParentPin(
+        message: String = "সেটিংস, অ্যাপ নির্বাচন ও প্রশ্ন ব্যাংক পরিবর্তন করতে পিন দিন।",
+        onVerified: () -> Unit = {
+            startActivity(Intent(this, ParentSettingsActivity::class.java))
+        }
+    ) {
         val input = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
             hint = "পিন লিখুন (ডিফল্ট: 1234)"
@@ -330,13 +370,13 @@ class MainActivity : AppCompatActivity() {
 
         AlertDialog.Builder(this)
             .setTitle("🔐 অভিভাবক পিন দিন")
-            .setMessage("সেটিংস, অ্যাপ নির্বাচন ও প্রশ্ন ব্যাংক পরিবর্তন করতে পিন দিন।")
+            .setMessage(message)
             .setView(input)
             .setPositiveButton("খুলুন") { _, _ ->
                 val entered = input.text.toString().trim()
                 val expected = repository.getConfig().parentPin
                 if (entered == expected) {
-                    startActivity(Intent(this, ParentSettingsActivity::class.java))
+                    onVerified()
                 } else {
                     Toast.makeText(this, "❌ ভুল পিন!", Toast.LENGTH_SHORT).show()
                 }

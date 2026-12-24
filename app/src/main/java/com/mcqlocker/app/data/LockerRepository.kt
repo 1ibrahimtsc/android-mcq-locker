@@ -12,6 +12,7 @@ import com.mcqlocker.app.model.LockerConfig
 import com.mcqlocker.app.model.Question
 import com.mcqlocker.app.model.QuestionStat
 import com.mcqlocker.app.model.QuizHistoryRecord
+import com.mcqlocker.app.service.SettingsLockPolicy
 import com.mcqlocker.app.supabase.ExamContentParser
 import com.mcqlocker.app.supabase.RemoteActiveExamSession
 import com.mcqlocker.app.supabase.RemoteExamQuestion
@@ -42,6 +43,7 @@ class LockerRepository(context: Context) {
         private const val PREFS_NAME = "mcq_app_locker_prefs"
         private const val KEY_CONFIG = "locker_config"
         private const val KEY_UNLOCKED_UNTIL = "unlocked_until_ms"
+        private const val KEY_SETTINGS_UNLOCKED_UNTIL = "settings_pin_unlocked_until_ms"
         private const val KEY_LOCKED_APPS = "locked_apps_set"
         private const val KEY_LOCKED_APPS_INITIALIZED = "locked_apps_initialized"
         private const val KEY_RETRY_QUEUE = "retry_queue_json"
@@ -152,7 +154,53 @@ class LockerRepository(context: Context) {
 
     @Synchronized
     fun forceLockNow() {
-        prefs.edit().putLong(KEY_UNLOCKED_UNTIL, 0L).apply()
+        prefs.edit()
+            .putLong(KEY_UNLOCKED_UNTIL, 0L)
+            .putLong(KEY_SETTINGS_UNLOCKED_UNTIL, 0L)
+            .apply()
+    }
+
+    // ---------- Parent-PIN-Only Lock State for com.android.settings ----------
+
+    fun getSettingsUnlockedUntilMs(): Long = prefs.getLong(KEY_SETTINGS_UNLOCKED_UNTIL, 0L)
+
+    fun isSettingsPinUnlocked(nowMs: Long = System.currentTimeMillis()): Boolean {
+        return getSettingsUnlockedUntilMs() > nowMs
+    }
+
+    @Synchronized
+    fun grantSettingsPinUnlock(
+        minutes: Int = SettingsLockPolicy.DEFAULT_PIN_UNLOCK_MINUTES,
+        nowMs: Long = System.currentTimeMillis()
+    ): Long {
+        val until = nowMs + minutes.coerceAtLeast(1) * 60_000L
+        prefs.edit().putLong(KEY_SETTINGS_UNLOCKED_UNTIL, until).apply()
+        return until
+    }
+
+    @Synchronized
+    fun lockSettingsNow() {
+        prefs.edit().putLong(KEY_SETTINGS_UNLOCKED_UNTIL, 0L).apply()
+    }
+
+    fun isSettingsPackage(packageName: String?): Boolean {
+        return SettingsLockPolicy.isSettingsPackage(packageName)
+    }
+
+    /**
+     * Always locks `com.android.settings` behind Parent PIN when locker is enabled,
+     * completely independent of the student's exam unlock timer.
+     */
+    fun shouldEnforceSettingsPinLock(
+        packageName: String?,
+        nowMs: Long = System.currentTimeMillis()
+    ): Boolean {
+        return SettingsLockPolicy.shouldLockSettings(
+            packageName = packageName,
+            lockerEnabled = getConfig().lockerEnabled,
+            settingsPinUnlockedUntilMs = getSettingsUnlockedUntilMs(),
+            nowMs = nowMs
+        )
     }
 
     /**
@@ -266,7 +314,9 @@ class LockerRepository(context: Context) {
 
     @Synchronized
     fun saveLockedPackages(packages: Set<String>) {
-        val sanitized = packages.filter { it != appContext.packageName }.toSet()
+        val sanitized = packages.filter {
+            it != appContext.packageName && !SettingsLockPolicy.isSettingsPackage(it)
+        }.toSet()
         prefs.edit()
             .putStringSet(KEY_LOCKED_APPS, sanitized)
             .putBoolean(KEY_LOCKED_APPS_INITIALIZED, true)
@@ -275,6 +325,7 @@ class LockerRepository(context: Context) {
 
     fun isAppLocked(packageName: String): Boolean {
         if (packageName == appContext.packageName) return false
+        if (SettingsLockPolicy.isSettingsPackage(packageName)) return false
         return packageName in getLockedPackages()
     }
 

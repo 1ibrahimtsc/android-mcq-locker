@@ -104,20 +104,27 @@ class LockerAccessibilityService : AccessibilityService() {
                     return
                 }
 
-                // 2. Check if this app is locked and unlock timer is NOT active
+                // 2. Always lock com.android.settings behind Parent PIN — independent of student exam unlock
+                if (repository.shouldEnforceSettingsPinLock(pkg)) {
+                    performGlobalAction(GLOBAL_ACTION_HOME)
+                    triggerSettingsPinLockThrottled(pkg)
+                    return
+                }
+
+                // 3. Check if this app is locked and unlock timer is NOT active
                 if (config.lockerEnabled && repository.isAppLocked(pkg) && !repository.isCurrentlyUnlocked()) {
                     triggerLockScreenThrottled(pkg)
                     return
                 }
 
-                // 3. Optional Settings tamper guard (prevents child from disabling accessibility/uninstalling)
+                // 4. Optional Package Installer / uninstall tamper guard when enabled by parent
                 if (config.lockerEnabled && config.protectSettings && isTamperSettingsWindow(pkg, event)) {
                     performGlobalAction(GLOBAL_ACTION_HOME)
-                    showThrottledToast("🔒 অভিভাবকের অনুমতি ছাড়া সেটিংস পরিবর্তন বন্ধ আছে")
+                    showThrottledToast("🔒 অভিভাবকের অনুমতি ছাড়া সেটিংস বা আনইনস্টল বন্ধ আছে")
                     return
                 }
 
-                // 4. Even when unlocked, block YouTube download dialogs & browser downloader sites
+                // 5. Even when unlocked, block YouTube download dialogs & browser downloader sites
                 if (config.blockYoutubeDownload) {
                     inspectForYoutubeDownload(pkg)
                 }
@@ -199,6 +206,13 @@ class LockerAccessibilityService : AccessibilityService() {
         if (now - lastLockLaunchMs < 600L) return
         lastLockLaunchMs = now
         launchLockScreen(this, pkg)
+    }
+
+    private fun triggerSettingsPinLockThrottled(pkg: String) {
+        val now = System.currentTimeMillis()
+        if (now - lastLockLaunchMs < 600L) return
+        lastLockLaunchMs = now
+        LockScreenLauncher.launchSettingsPinLock(this, pkg)
     }
 
     private fun showThrottledToast(message: String) {

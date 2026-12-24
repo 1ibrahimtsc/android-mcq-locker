@@ -14,10 +14,10 @@ val localProps = Properties().apply {
 }
 
 fun readSecret(key: String, defaultValue: String = ""): String {
-    val value = localProps.getProperty(key)
-        ?: System.getenv(key)
+    val value = localProps.getProperty(key)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: System.getenv(key)?.trim()?.takeIf { it.isNotEmpty() }
         ?: defaultValue
-    return value.trim().replace("\\", "\\\\").replace("\"", "\\\"")
+    return value.replace("\\", "\\\\").replace("\"", "\\\"")
 }
 
 android {

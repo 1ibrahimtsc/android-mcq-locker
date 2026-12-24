@@ -63,6 +63,18 @@
             android:theme="@style/Theme.MCQAppLocker.LockScreen"
             android:turnScreenOn="true" />
 
+        <!-- Full-screen Parent PIN Lock Screen for com.android.settings -->
+        <activity
+            android:name=".ui.SettingsPinLockActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:noHistory="false"
+            android:screenOrientation="portrait"
+            android:showWhenLocked="true"
+            android:theme="@style/Theme.MCQAppLocker.LockScreen"
+            android:turnScreenOn="true" />
+
         <!-- Student Supabase Email/Password Authentication -->
         <activity
             android:name=".ui.StudentLoginActivity"

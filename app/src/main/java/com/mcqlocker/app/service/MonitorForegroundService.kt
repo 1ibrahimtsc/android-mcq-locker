@@ -28,6 +28,7 @@ import com.mcqlocker.app.data.LockerRepository
 import com.mcqlocker.app.model.LockerConfig
 import com.mcqlocker.app.ui.LockQuizActivity
 import com.mcqlocker.app.ui.MainActivity
+import com.mcqlocker.app.ui.SettingsPinLockActivity
 import com.mcqlocker.app.util.PermissionHelper
 
 /**
@@ -403,28 +404,49 @@ class MonitorForegroundService : Service() {
                     blockedPackage = fgPkg,
                     isDownloaderBlock = true
                 )
+            } else if (repository.shouldEnforceSettingsPinLock(fgPkg, now)) {
+                // 2. Always lock com.android.settings behind Parent PIN — independent of student exam unlock
+                triggerSettingsPinLockOverlayOrFullScreenAlert(blockedPackage = fgPkg)
             } else if (!unlockedNow && repository.isAppLocked(fgPkg)) {
-                // 2. Primary Android Go lock enforcement via UsageStatsManager:
+                // 3. Primary Android Go lock enforcement via UsageStatsManager:
                 //    AudioFocus pause + Home screen redirect + startActivity +
                 //    IMPORTANCE_HIGH / PRIORITY_MAX FullScreenIntent alert
                 triggerLockQuizOverlayOrFullScreenAlert(blockedPackage = fgPkg)
             } else {
-                // User is no longer in a locked app (e.g., redirected to Home, in LockQuizActivity, or unlocked)
+                // User is no longer in a locked app (e.g., redirected to Home, in lock screen, or unlocked)
                 abandonBlockingAudioFocus()
-                if (unlockedNow) {
+                if (unlockedNow && !repository.isSettingsPackage(fgPkg)) {
                     LockScreenLauncher.cancelLockAlert(this)
                 } else if (fgPkg != packageName &&
                     !repository.isAppLocked(fgPkg) &&
+                    !repository.isSettingsPackage(fgPkg) &&
                     now - lastLockEnforcementMs > LOCK_ALERT_GRACE_AFTER_HOME_MS
                 ) {
                     // Keep the full-screen/heads-up notification visible briefly after sending to Home
-                    // so the user can tap it to open LockQuizActivity; clear once stale.
+                    // so the user can tap it to open the lock screen; clear once stale.
                     LockScreenLauncher.cancelLockAlert(this)
                 }
             }
         }
 
         return nextWatchdogDelayMs(config, unlockedNow, screenOn)
+    }
+
+    private fun triggerSettingsPinLockOverlayOrFullScreenAlert(
+        blockedPackage: String,
+        force: Boolean = false
+    ) {
+        if (SettingsPinLockActivity.isVisible && !force) return
+
+        if (!SettingsPinLockActivity.isVisible) {
+            sendUserToHomeScreen()
+        }
+
+        LockScreenLauncher.launchSettingsPinLock(
+            context = this,
+            blockedPackage = blockedPackage,
+            force = force
+        )
     }
 
     private fun triggerLockQuizOverlayOrFullScreenAlert(

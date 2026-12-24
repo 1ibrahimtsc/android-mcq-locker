@@ -9,6 +9,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      SUPABASE_PROFILE_ID: ${{ secrets.SUPABASE_PROFILE_ID }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,6 +28,20 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.7'
+
+      - name: Configure Supabase credentials in local.properties
+        shell: bash
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Missing GitHub Actions secrets: SUPABASE_URL and/or SUPABASE_ANON_KEY. Add them in Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          PROFILE_ID="${SUPABASE_PROFILE_ID:-5f2f8b19-8a88-437f-89a6-065fb90da355}"
+          {
+            printf 'SUPABASE_URL=%s\n' "$SUPABASE_URL"
+            printf 'SUPABASE_ANON_KEY=%s\n' "$SUPABASE_ANON_KEY"
+            printf 'SUPABASE_PROFILE_ID=%s\n' "$PROFILE_ID"
+          } > local.properties
 
       - name: Run Unit Tests
         run: gradle testDebugUnitTest

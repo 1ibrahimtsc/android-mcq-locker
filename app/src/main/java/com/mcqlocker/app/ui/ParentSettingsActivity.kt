@@ -23,6 +23,7 @@ import com.mcqlocker.app.databinding.ActivityParentSettingsBinding
 import com.mcqlocker.app.databinding.ItemAppSelectBinding
 import com.mcqlocker.app.model.Question
 import com.mcqlocker.app.service.MonitorForegroundService
+import com.mcqlocker.app.service.SettingsLockPolicy
 
 class ParentSettingsActivity : AppCompatActivity() {
 
@@ -337,7 +338,7 @@ class ParentSettingsActivity : AppCompatActivity() {
 
         for (ri in resolveInfos) {
             val pkg = ri.activityInfo?.packageName ?: continue
-            if (pkg == packageName || !seenPkg.add(pkg)) continue
+            if (pkg == packageName || SettingsLockPolicy.isSettingsPackage(pkg) || !seenPkg.add(pkg)) continue
             val label = ri.loadLabel(pm)?.toString() ?: pkg
             val icon = ri.loadIcon(pm)
             allInstalledApps.add(AppEntry(label, pkg, icon))
@@ -369,7 +370,7 @@ class ParentSettingsActivity : AppCompatActivity() {
         val installedSet = allInstalledApps.map { it.packageName }.toSet()
         val activeLockedOnDevice = selectedLockedPackages.count { it in installedSet }
         binding.tvLockedCount.text =
-            "এই ফোনে লক করা অ্যাপ: ${activeLockedOnDevice}টি (ডাউনলোডার অ্যাপগুলো স্বয়ংক্রিয়ভাবে সবসময় বন্ধ থাকে)"
+            "এই ফোনে লক করা অ্যাপ: ${activeLockedOnDevice}টি (Android Settings সবসময় অভিভাবক পিনে এবং ডাউনলোডার অ্যাপ সবসময় বন্ধ থাকে)"
     }
 
     private class AppSelectAdapter(
