@@ -179,34 +179,44 @@
                     android:orientation="vertical"
                     android:padding="18dp">
 
-                    <LinearLayout
+                    <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="top"
-                        android:orientation="horizontal">
+                        android:clipChildren="false"
+                        android:clipToPadding="false">
 
                         <TextView
                             android:id="@+id/tvQuestionPrompt"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:lineSpacingExtra="4dp"
+                            android:layout_marginEnd="8dp"
+                            android:includeFontPadding="true"
+                            android:lineSpacingExtra="5dp"
+                            android:paddingBottom="4dp"
                             android:textColor="@color/text_primary"
                             android:textSize="18sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            app:layout_constraintEnd_toStartOf="@id/btnSpeakQuestion"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_goneMarginEnd="0dp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnSpeakQuestion"
                             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                            android:layout_width="48dp"
+                            android:layout_width="44dp"
                             android:layout_height="44dp"
-                            android:layout_marginStart="8dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
                             android:minWidth="0dp"
+                            android:minHeight="0dp"
                             android:padding="0dp"
                             android:text="🔊"
                             android:textSize="16sp"
-                            android:visibility="gone" />
-                    </LinearLayout>
+                            android:visibility="gone"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="parent" />
+                    </androidx.constraintlayout.widget.ConstraintLayout>
 
                     <!-- MCQ & True/False option buttons -->
                     <LinearLayout

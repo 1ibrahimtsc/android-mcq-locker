@@ -632,9 +632,7 @@ class LockQuizActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             )
         )
 
-        binding.tvQuestionPrompt.text = item.text
-
-        // Enable TTS for English prompts
+        // Enable TTS for English prompts before measuring prompt text width
         val hasBengali = item.text.any { it in '\u0980'..'\u09FF' }
         if (!hasBengali && item.text.isNotBlank()) {
             binding.btnSpeakQuestion.visibility = View.VISIBLE
@@ -647,6 +645,10 @@ class LockQuizActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         } else {
             binding.btnSpeakQuestion.visibility = View.GONE
         }
+
+        binding.tvQuestionPrompt.text = item.text
+        binding.tvQuestionPrompt.requestLayout()
+        binding.quizContainer.scrollTo(0, 0)
 
         when (item.questionType) {
             QuestionTypes.MCQ -> {
