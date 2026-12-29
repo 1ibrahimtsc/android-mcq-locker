@@ -11,6 +11,49 @@
         android:orientation="vertical"
         android:padding="16dp">
 
+        <!-- Parent Online Dashboard Card (Class -> Subject -> Chapter & Overrides) -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            app:cardBackgroundColor="@color/bg_card"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="👨‍👩‍👧 অভিভাবক ড্যাশবোর্ড (শ্রেণি → বিষয় → অধ্যায়)"
+                    android:textColor="@color/text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="শিক্ষার্থী বেছে নিয়ে কোন দিন কোন বিষয় ও অধ্যায়ের পরীক্ষা হবে তা টিক দিয়ে নির্ধারণ করুন এবং ব্যক্তিগত পাস নম্বর/আনলক সময় সেট করুন।"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOpenParentDashboard"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="10dp"
+                    android:text="📋 অভিভাবক ড্যাশবোর্ড খুলুন"
+                    android:textAllCaps="false"
+                    android:textStyle="bold"
+                    app:cornerRadius="10dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- General Controls Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"

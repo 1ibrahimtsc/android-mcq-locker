@@ -87,6 +87,12 @@
             android:exported="false"
             android:parentActivityName=".ui.MainActivity" />
 
+        <!-- Parent Dashboard (Class -> Subject -> Chapter assignment & student overrides) -->
+        <activity
+            android:name=".ui.ParentDashboardActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.ParentSettingsActivity" />
+
         <!-- Study Mode (optional question review before exam) -->
         <activity
             android:name=".ui.StudyActivity"

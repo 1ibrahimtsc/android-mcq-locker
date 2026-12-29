@@ -101,6 +101,10 @@ class ParentSettingsActivity : AppCompatActivity() {
     }
 
     private fun setupControls() {
+        binding.btnOpenParentDashboard.setOnClickListener {
+            startActivity(Intent(this, ParentDashboardActivity::class.java))
+        }
+
         binding.switchLockerEnabled.setOnCheckedChangeListener { _, checked ->
             val updated = repository.getConfig().copy(lockerEnabled = checked)
             repository.saveConfig(updated)

@@ -88,6 +88,14 @@ class MainActivity : AppCompatActivity() {
             promptParentPin()
         }
 
+        binding.btnParentDashboard.setOnClickListener {
+            promptParentPin(
+                message = "অভিভাবক ড্যাশবোর্ড (শ্রেণি, বিষয়, অধ্যায় ও ওভাররাইড) খুলতে পিন দিন।"
+            ) {
+                startActivity(Intent(this, ParentDashboardActivity::class.java))
+            }
+        }
+
         binding.btnStudentAuthAction.setOnClickListener {
             startActivity(Intent(this, StudentLoginActivity::class.java))
         }
