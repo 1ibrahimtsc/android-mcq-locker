@@ -330,6 +330,7 @@ object ParentDashboardManager {
                     eq("app_id", appId)
                 }
             }
+            Unit
         }
     }
 
