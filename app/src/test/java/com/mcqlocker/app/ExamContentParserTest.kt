@@ -208,4 +208,44 @@ class ExamContentParserTest {
         assertEquals("Dhaka", fbReview.responseDisplay)
         assertEquals("Dhaka / ঢাকা", fbReview.correctAnswerDisplay)
     }
+
+    @Test
+    fun `parses study_questions rpc rows for mcq, true_false, and fill_blank`() {
+        val raw = """
+            [
+              {
+                "question_id": "q1",
+                "question_type": "mcq",
+                "content": {"text": "ভাষার প্রধান উপাদান কয়টি?", "options": {"a": "১টি", "b": "২টি", "c": "৩টি", "d": "৪টি"}},
+                "answer": "d",
+                "explanation": "ভাষার প্রধান উপাদান ৪টি।"
+              },
+              {
+                "question_id": "q2",
+                "question_type": "true_false",
+                "content": {"text": "বিরামচিহ্নের অপর নাম যতিচিহ্ন।"},
+                "answer": true,
+                "explanation": "সত্য।"
+              },
+              {
+                "question_id": "q3",
+                "question_type": "fill_blank",
+                "content": {"text": "বাংলা স্বরবর্ণ মোট ___টি।", "hint": "সংখ্যা লিখুন"},
+                "answer": ["১১", "11"],
+                "explanation": "বাংলা স্বরবর্ণ ১১টি।"
+              }
+            ]
+        """.trimIndent()
+
+        val items = ExamContentParser.parseStudyQuestionsResponse(raw)
+        assertEquals(3, items.size)
+
+        assertEquals("D. ৪টি", items[0].answerDisplay)
+        assertEquals("ভাষার প্রধান উপাদান ৪টি।", items[0].explanation)
+
+        assertEquals("সত্য (True)", items[1].answerDisplay)
+
+        assertEquals("সংখ্যা লিখুন", items[2].hint)
+        assertEquals("১১ / 11", items[2].answerDisplay)
+    }
 }

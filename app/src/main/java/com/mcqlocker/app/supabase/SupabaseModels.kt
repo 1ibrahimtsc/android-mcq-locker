@@ -137,3 +137,44 @@ data class RemoteExamResult(
     val unlockedUntilMs: Long? = null,
     val review: List<RemoteExamReviewItem> = emptyList()
 )
+
+/**
+ * Raw row returned by PostgreSQL RPC `study_questions(p_chapter uuid, p_limit int, p_offset int)`.
+ */
+@Serializable
+data class StudyQuestionRowDto(
+    @SerialName("question_id")
+    val questionId: String,
+    @SerialName("question_type")
+    val questionType: String,
+    @SerialName("content")
+    val content: JsonObject,
+    @SerialName("answer")
+    val answer: JsonElement? = null,
+    @SerialName("explanation")
+    val explanation: String? = null
+)
+
+/**
+ * Parsed study card item ready for rendering in StudyActivity.
+ */
+data class RemoteStudyQuestion(
+    val questionId: String,
+    val questionType: String,
+    val text: String,
+    val options: Map<String, String> = emptyMap(),
+    val hint: String? = null,
+    val answerDisplay: String = "",
+    val explanation: String = ""
+)
+
+/**
+ * Signed-in student's class, subjects, chapters, and parent-assigned chapters for Study Mode & Home badge.
+ */
+data class StudentStudyContext(
+    val student: StudentProfileDto,
+    val className: String,
+    val subjects: List<SubjectDto>,
+    val chapters: List<ChapterDto>,
+    val assignedChapterIds: Set<String>
+)

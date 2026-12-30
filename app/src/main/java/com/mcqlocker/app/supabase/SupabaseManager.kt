@@ -11,6 +11,7 @@ import io.github.jan.supabase.auth.user.UserSession
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.Order
 import io.ktor.client.engine.android.Android
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -276,6 +277,102 @@ object SupabaseManager {
             }
             val raw = client.postgrest.rpc("claim_student", params).data
             raw.trim().trim('"')
+        }
+    }
+
+    /**
+     * Loads the signed-in student's own profile, enrolled class, class subjects, chapters,
+     * and parent-assigned active chapters (all authorized by existing student RLS policies).
+     */
+    suspend fun loadStudentStudyContext(context: Context): Result<StudentStudyContext> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val client = requireClient(context)
+                client.auth.awaitInitialization()
+                val uid = client.auth.currentUserOrNull()?.id
+                    ?: client.auth.currentSessionOrNull()?.user?.id
+                    ?: error("Not signed in")
+
+                val studentsRaw = client.postgrest.from("students").select {
+                    filter { eq("auth_user_id", uid) }
+                }.data
+                val student = ParentDashboardHelper.parseStudents(studentsRaw).firstOrNull()
+                    ?: error("student not found")
+
+                val classId = student.classId
+                val className = if (!classId.isNullOrBlank()) {
+                    val classesRaw = client.postgrest.from("classes").select {
+                        filter { eq("id", classId) }
+                    }.data
+                    ParentDashboardHelper.parseClasses(classesRaw).firstOrNull()?.name ?: "শ্রেণি অনির্ধারিত"
+                } else {
+                    "শ্রেণি অনির্ধারিত"
+                }
+
+                val subjects = if (!classId.isNullOrBlank()) {
+                    val subjectsRaw = client.postgrest.from("subjects").select {
+                        filter { eq("class_id", classId) }
+                        order(column = "name", order = Order.ASCENDING)
+                    }.data
+                    ParentDashboardHelper.parseSubjects(subjectsRaw)
+                } else {
+                    emptyList()
+                }
+
+                val subjectIds = subjects.map { it.id }
+                val chapters = if (subjectIds.isNotEmpty()) {
+                    val chaptersRaw = client.postgrest.from("chapters").select {
+                        filter { isIn("subject_id", subjectIds) }
+                        order(column = "chapter_number", order = Order.ASCENDING)
+                    }.data
+                    ParentDashboardHelper.parseChapters(chaptersRaw)
+                } else {
+                    emptyList()
+                }
+
+                val assignedRaw = client.postgrest.from("student_assigned_chapters").select {
+                    filter {
+                        eq("student_id", student.id)
+                        eq("is_active", true)
+                    }
+                }.data
+                val assignedIds = ParentDashboardHelper.parseAssignedChapters(assignedRaw)
+                    .filter { it.isActive }
+                    .map { it.chapterId }
+                    .toSet()
+
+                StudentStudyContext(
+                    student = student,
+                    className = className,
+                    subjects = subjects,
+                    chapters = chapters,
+                    assignedChapterIds = assignedIds
+                )
+            }
+        }
+
+    /**
+     * RPC: `study_questions(p_chapter uuid, p_limit int, p_offset int)`
+     * Returns chapter questions with answer keys and Bengali explanations for Study Mode.
+     */
+    suspend fun fetchStudyQuestions(
+        context: Context,
+        chapterId: String,
+        limit: Int = 50,
+        offset: Int = 0
+    ): Result<List<RemoteStudyQuestion>> = withContext(Dispatchers.IO) {
+        runCatching {
+            val client = requireClient(context)
+            client.auth.awaitInitialization()
+            require(client.auth.currentSessionOrNull() != null) { "Not signed in" }
+
+            val params = buildJsonObject {
+                put("p_chapter", chapterId)
+                put("p_limit", limit)
+                put("p_offset", offset)
+            }
+            val raw = client.postgrest.rpc("study_questions", params).data
+            ExamContentParser.parseStudyQuestionsResponse(raw)
         }
     }
 

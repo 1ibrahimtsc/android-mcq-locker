@@ -33,8 +33,12 @@
                 android:id="@+id/tvStudyMastery"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
+                android:background="@drawable/bg_badge_retry"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="2dp"
+                android:textColor="@color/purple"
+                android:textSize="11sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <TextView
@@ -42,9 +46,20 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
+            android:lineSpacingExtra="3dp"
             android:textColor="@color/text_primary"
             android:textSize="15sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvStudyOptions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:lineSpacingExtra="2dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/tvStudyAnswer"
@@ -61,6 +76,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:background="@color/bg_page"
+            android:lineSpacingExtra="3dp"
             android:padding="8dp"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />

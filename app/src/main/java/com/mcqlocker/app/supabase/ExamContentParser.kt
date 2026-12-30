@@ -168,6 +168,31 @@ object ExamContentParser {
     }
 
     /**
+     * Parses raw JSON returned by `study_questions(p_chapter, p_limit, p_offset)`.
+     */
+    fun parseStudyQuestionsResponse(rawJson: String): List<RemoteStudyQuestion> {
+        val trimmed = rawJson.trim()
+        if (trimmed.isEmpty() || trimmed == "null" || trimmed == "[]") return emptyList()
+        val rows = json.decodeFromString<List<StudyQuestionRowDto>>(trimmed)
+        return rows.map { row ->
+            val parsed = parseQuestionContent(
+                questionId = row.questionId,
+                questionType = row.questionType,
+                content = row.content
+            )
+            RemoteStudyQuestion(
+                questionId = parsed.questionId,
+                questionType = parsed.questionType,
+                text = parsed.text,
+                options = parsed.options,
+                hint = parsed.hint,
+                answerDisplay = formatAnswerElement(row.answer, parsed.questionType, parsed.options),
+                explanation = row.explanation?.trim().orEmpty()
+            )
+        }
+    }
+
+    /**
      * Parses raw JSON returned by `submit_exam` or `get_result`.
      * Optionally enriches review items with question text & options from [questions].
      */

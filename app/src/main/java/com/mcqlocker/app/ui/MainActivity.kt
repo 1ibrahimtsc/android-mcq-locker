@@ -317,6 +317,27 @@ class MainActivity : AppCompatActivity() {
                 )
                 binding.btnStudentAuthAction.text = "অ্যাকাউন্ট"
 
+                val studyCtxResult = SupabaseManager.loadStudentStudyContext(this@MainActivity)
+                if (studyCtxResult.isSuccess) {
+                    val ctx = studyCtxResult.getOrThrow()
+                    val assignedNote = if (ctx.assignedChapterIds.isNotEmpty()) {
+                        "\n🎯 নির্বাচিত অধ্যায়: ${ctx.assignedChapterIds.size}টি"
+                    } else {
+                        "\n🌐 সব অধ্যায় (ডিফল্ট)"
+                    }
+                    binding.tvStudentAuthStatus.text =
+                        "✅ ${ctx.student.fullName} (${ctx.className}) · ${email ?: "Student"}$assignedNote"
+                } else {
+                    val errMsg = (studyCtxResult.exceptionOrNull()?.message ?: "").lowercase()
+                    if (errMsg.contains("student not found")) {
+                        binding.tvStudentAuthStatus.text =
+                            "⚠️ ${email ?: "Student"} — কোনো শিক্ষার্থী প্রোফাইলে যুক্ত নেই (লিংক কোড দিন)"
+                        binding.tvStudentAuthStatus.setTextColor(
+                            ContextCompat.getColor(this@MainActivity, R.color.warning)
+                        )
+                    }
+                }
+
                 val unlockResult = SupabaseManager.getUnlock(this@MainActivity)
                 if (unlockResult.isSuccess) {
                     val syncedUntilMs = repository.syncUnlockedUntilMs(unlockResult.getOrNull())
